@@ -1,0 +1,1409 @@
+{
+  "source": "https://www.datosabiertos.gob.pe/sites/default/files/RENIPRESS_30-10-2026.csv",
+  "fecha": "2026-10-30",
+  "criterio": "Código RENIPRESS y ubigeo exactos, provincia y distrito concordantes. Alias CASPISAPA/CASPIZAPA (220703). Coordenadas publicadas por RENIPRESS; no verificación de campo.",
+  "establecimientos": [
+    {
+      "codigo_unico": "00006342",
+      "nombre": "BETANIA",
+      "provincia": "LAMAS",
+      "distrito": "PINTO RECODO",
+      "latitud": -6.17012833,
+      "longitud": -76.82498667
+    },
+    {
+      "codigo_unico": "00006343",
+      "nombre": "GOSEN",
+      "provincia": "LAMAS",
+      "distrito": "PINTO RECODO",
+      "latitud": -6.1439,
+      "longitud": -76.81499667
+    },
+    {
+      "codigo_unico": "00006344",
+      "nombre": "LA LIBERTAD BAJO MAYO",
+      "provincia": "LAMAS",
+      "distrito": "PINTO RECODO",
+      "latitud": -6.10721667,
+      "longitud": -76.83860167
+    },
+    {
+      "codigo_unico": "00006345",
+      "nombre": "MIRAFLORES",
+      "provincia": "LAMAS",
+      "distrito": "PINTO RECODO",
+      "latitud": -6.096615,
+      "longitud": -76.80611833
+    },
+    {
+      "codigo_unico": "00006347",
+      "nombre": "VENCEDOR",
+      "provincia": "LAMAS",
+      "distrito": "PINTO RECODO",
+      "latitud": -6.08211842,
+      "longitud": -76.81455629
+    },
+    {
+      "codigo_unico": "00006350",
+      "nombre": "PACAYZAPA",
+      "provincia": "LAMAS",
+      "distrito": "ALONSO DE ALVARADO",
+      "latitud": -6.2720521,
+      "longitud": -76.77392076
+    },
+    {
+      "codigo_unico": "00006351",
+      "nombre": "SAN JUAN DE PACAYZAPA",
+      "provincia": "LAMAS",
+      "distrito": "ALONSO DE ALVARADO",
+      "latitud": -6.28290632,
+      "longitud": -76.76159618
+    },
+    {
+      "codigo_unico": "00006352",
+      "nombre": "HOSPITAL LAMAS",
+      "provincia": "LAMAS",
+      "distrito": "LAMAS",
+      "latitud": -6.41549003,
+      "longitud": -76.51878761
+    },
+    {
+      "codigo_unico": "00006353",
+      "nombre": "HUAYCO LAMAS",
+      "provincia": "LAMAS",
+      "distrito": "LAMAS",
+      "latitud": -6.42187045,
+      "longitud": -76.52154171
+    },
+    {
+      "codigo_unico": "00006354",
+      "nombre": "CHIRAPA LA LIBERTAD",
+      "provincia": "LAMAS",
+      "distrito": "RUMISAPA",
+      "latitud": -6.41184333,
+      "longitud": -76.46031
+    },
+    {
+      "codigo_unico": "00006355",
+      "nombre": "CHIRICYACU",
+      "provincia": "LAMAS",
+      "distrito": "SAN ROQUE DE CUMBAZA",
+      "latitud": -6.3703695,
+      "longitud": -76.47978714
+    },
+    {
+      "codigo_unico": "00006356",
+      "nombre": "PAMASHTO",
+      "provincia": "LAMAS",
+      "distrito": "SAN ROQUE DE CUMBAZA",
+      "latitud": -6.36191095,
+      "longitud": -76.54630064
+    },
+    {
+      "codigo_unico": "00006357",
+      "nombre": "ALTO SHAMBOYACU",
+      "provincia": "LAMAS",
+      "distrito": "SAN ROQUE DE CUMBAZA",
+      "latitud": -6.34587282,
+      "longitud": -76.53320674
+    },
+    {
+      "codigo_unico": "00006358",
+      "nombre": "YURILAMAS",
+      "provincia": "LAMAS",
+      "distrito": "SAN ROQUE DE CUMBAZA",
+      "latitud": -6.23442462,
+      "longitud": -76.53388007
+    },
+    {
+      "codigo_unico": "00006359",
+      "nombre": "BANDA SHILCAYO",
+      "provincia": "SAN MARTIN",
+      "distrito": "LA BANDA DE SHILCAYO",
+      "latitud": -6.49390789,
+      "longitud": -76.3488037
+    },
+    {
+      "codigo_unico": "00006361",
+      "nombre": "MORALES",
+      "provincia": "SAN MARTIN",
+      "distrito": "MORALES",
+      "latitud": -6.48441537,
+      "longitud": -76.38188572
+    },
+    {
+      "codigo_unico": "00006362",
+      "nombre": "NUEVE DE ABRIL",
+      "provincia": "SAN MARTIN",
+      "distrito": "TARAPOTO",
+      "latitud": -6.48597333,
+      "longitud": -76.372355
+    },
+    {
+      "codigo_unico": "00006363",
+      "nombre": "ATUMPAMPA",
+      "provincia": "SAN MARTIN",
+      "distrito": "TARAPOTO",
+      "latitud": -6.49117631,
+      "longitud": -76.38191502
+    },
+    {
+      "codigo_unico": "00006365",
+      "nombre": "BELLO HORIZONTE",
+      "provincia": "SAN MARTIN",
+      "distrito": "LA BANDA DE SHILCAYO",
+      "latitud": -6.52985173,
+      "longitud": -76.30068551
+    },
+    {
+      "codigo_unico": "00006366",
+      "nombre": "LAS PALMAS",
+      "provincia": "SAN MARTIN",
+      "distrito": "LA BANDA DE SHILCAYO",
+      "latitud": -6.53162807,
+      "longitud": -76.34645313
+    },
+    {
+      "codigo_unico": "00006367",
+      "nombre": "LA UNION (SANIRARCA)",
+      "provincia": "SAN MARTIN",
+      "distrito": "LA BANDA DE SHILCAYO",
+      "latitud": -6.50480814,
+      "longitud": -76.30461644
+    },
+    {
+      "codigo_unico": "00006368",
+      "nombre": "PROGRESO KM.30",
+      "provincia": "SAN MARTIN",
+      "distrito": "LA BANDA DE SHILCAYO",
+      "latitud": -6.40637322,
+      "longitud": -76.30952297
+    },
+    {
+      "codigo_unico": "00006369",
+      "nombre": "SAN JOSE KM.34",
+      "provincia": "SAN MARTIN",
+      "distrito": "LA BANDA DE SHILCAYO",
+      "latitud": -6.42294101,
+      "longitud": -76.28864939
+    },
+    {
+      "codigo_unico": "00006370",
+      "nombre": "PUNTA DEL ESTE",
+      "provincia": "SAN MARTIN",
+      "distrito": "TARAPOTO",
+      "latitud": -6.47853,
+      "longitud": -76.360275
+    },
+    {
+      "codigo_unico": "00006371",
+      "nombre": "HUAYCO TARAPOTO",
+      "provincia": "SAN MARTIN",
+      "distrito": "TARAPOTO",
+      "latitud": -6.50206167,
+      "longitud": -76.36750333
+    },
+    {
+      "codigo_unico": "00006372",
+      "nombre": "SAN FRANCISCO DEL RIO MAYO",
+      "provincia": "LAMAS",
+      "distrito": "CUÑUMBUQUI",
+      "latitud": -6.57862429,
+      "longitud": -76.4228039
+    },
+    {
+      "codigo_unico": "00006373",
+      "nombre": "SANTA ROSA DE CUMBAZA",
+      "provincia": "SAN MARTIN",
+      "distrito": "TARAPOTO",
+      "latitud": -6.52788,
+      "longitud": -76.37722167
+    },
+    {
+      "codigo_unico": "00006374",
+      "nombre": "JUAN GUERRA",
+      "provincia": "SAN MARTIN",
+      "distrito": "JUAN GUERRA",
+      "latitud": -6.58492649,
+      "longitud": -76.32417543
+    },
+    {
+      "codigo_unico": "00006375",
+      "nombre": "SHAPAJA",
+      "provincia": "SAN MARTIN",
+      "distrito": "SHAPAJA",
+      "latitud": -6.57519036,
+      "longitud": -76.26451859
+    },
+    {
+      "codigo_unico": "00006376",
+      "nombre": "SAN CRISTOBAL DE UPAQUIHUA",
+      "provincia": "PICOTA",
+      "distrito": "BUENOS AIRES",
+      "latitud": -6.70015667,
+      "longitud": -76.50462
+    },
+    {
+      "codigo_unico": "00006377",
+      "nombre": "LAS FLORES DE MAMONAQUIHUA",
+      "provincia": "LAMAS",
+      "distrito": "CUÑUMBUQUI",
+      "latitud": -6.66413605,
+      "longitud": -76.46906018
+    },
+    {
+      "codigo_unico": "00006378",
+      "nombre": "MAMONAQUIHUA",
+      "provincia": "LAMAS",
+      "distrito": "CUÑUMBUQUI",
+      "latitud": -6.6482842,
+      "longitud": -76.43139124
+    },
+    {
+      "codigo_unico": "00006379",
+      "nombre": "YACUCATINA",
+      "provincia": "SAN MARTIN",
+      "distrito": "JUAN GUERRA",
+      "latitud": -6.69109467,
+      "longitud": -76.30328708
+    },
+    {
+      "codigo_unico": "00006380",
+      "nombre": "SAUCE",
+      "provincia": "SAN MARTIN",
+      "distrito": "SAUCE",
+      "latitud": -6.68997287,
+      "longitud": -76.21565248
+    },
+    {
+      "codigo_unico": "00006381",
+      "nombre": "DOS DE MAYO",
+      "provincia": "SAN MARTIN",
+      "distrito": "SAUCE",
+      "latitud": -6.70847957,
+      "longitud": -76.20835123
+    },
+    {
+      "codigo_unico": "00006382",
+      "nombre": "UTCURARCA",
+      "provincia": "SAN MARTIN",
+      "distrito": "ALBERTO LEVEAU",
+      "latitud": -6.66388384,
+      "longitud": -76.28736784
+    },
+    {
+      "codigo_unico": "00006383",
+      "nombre": "MACHUNGO",
+      "provincia": "SAN MARTIN",
+      "distrito": "ALBERTO LEVEAU",
+      "latitud": -6.68247637,
+      "longitud": -76.27580641
+    },
+    {
+      "codigo_unico": "00006384",
+      "nombre": "SAN ANTONIO DE CUMBAZA",
+      "provincia": "SAN MARTIN",
+      "distrito": "SAN ANTONIO",
+      "latitud": -6.40631171,
+      "longitud": -76.41015916
+    },
+    {
+      "codigo_unico": "00006385",
+      "nombre": "SAN PEDRO DE CUMBAZA",
+      "provincia": "SAN MARTIN",
+      "distrito": "SAN ANTONIO",
+      "latitud": -6.42107349,
+      "longitud": -76.40697006
+    },
+    {
+      "codigo_unico": "00006386",
+      "nombre": "SAN ROQUE DE CUMBAZA",
+      "provincia": "LAMAS",
+      "distrito": "SAN ROQUE DE CUMBAZA",
+      "latitud": -6.38613426,
+      "longitud": -76.43877263
+    },
+    {
+      "codigo_unico": "00006387",
+      "nombre": "AUCALOMA",
+      "provincia": "SAN MARTIN",
+      "distrito": "SAN ANTONIO",
+      "latitud": -6.42064881,
+      "longitud": -76.44026514
+    },
+    {
+      "codigo_unico": "00006388",
+      "nombre": "SAN ANTONIO RIO MAYO",
+      "provincia": "LAMAS",
+      "distrito": "LAMAS",
+      "latitud": -6.46179194,
+      "longitud": -76.53820195
+    },
+    {
+      "codigo_unico": "00006389",
+      "nombre": "CHURUZAPA",
+      "provincia": "LAMAS",
+      "distrito": "RUMISAPA",
+      "latitud": -6.47319599,
+      "longitud": -76.48926649
+    },
+    {
+      "codigo_unico": "00006390",
+      "nombre": "LAS FLORES DEL RIO MAYO",
+      "provincia": "LAMAS",
+      "distrito": "LAMAS",
+      "latitud": -6.4704687,
+      "longitud": -76.52911503
+    },
+    {
+      "codigo_unico": "00006391",
+      "nombre": "RUMIZAPA",
+      "provincia": "LAMAS",
+      "distrito": "RUMISAPA",
+      "latitud": -6.44897275,
+      "longitud": -76.47223327
+    },
+    {
+      "codigo_unico": "00006392",
+      "nombre": "MACEDA",
+      "provincia": "LAMAS",
+      "distrito": "RUMISAPA",
+      "latitud": -6.47941605,
+      "longitud": -76.50232325
+    },
+    {
+      "codigo_unico": "00006393",
+      "nombre": "PACCHILLA",
+      "provincia": "LAMAS",
+      "distrito": "RUMISAPA",
+      "latitud": -6.42485707,
+      "longitud": -76.46030249
+    },
+    {
+      "codigo_unico": "00006394",
+      "nombre": "SANTA ANA DEL RIO MAYO",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.48137592,
+      "longitud": -76.51265477
+    },
+    {
+      "codigo_unico": "00006395",
+      "nombre": "CACATACHI",
+      "provincia": "SAN MARTIN",
+      "distrito": "CACATACHI",
+      "latitud": -6.46425693,
+      "longitud": -76.44876832
+    },
+    {
+      "codigo_unico": "00006396",
+      "nombre": "CUNUMBUQUE",
+      "provincia": "LAMAS",
+      "distrito": "CUÑUMBUQUI",
+      "latitud": -6.5124753,
+      "longitud": -76.48339884
+    },
+    {
+      "codigo_unico": "00006397",
+      "nombre": "SAN RAFAEL DEL RIO MAYO",
+      "provincia": "LAMAS",
+      "distrito": "CUÑUMBUQUI",
+      "latitud": -6.49910669,
+      "longitud": -76.49422663
+    },
+    {
+      "codigo_unico": "00006398",
+      "nombre": "SAN FERNANDO",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.60211265,
+      "longitud": -76.45430267
+    },
+    {
+      "codigo_unico": "00006399",
+      "nombre": "ZAPATERO",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.53011453,
+      "longitud": -76.49204413
+    },
+    {
+      "codigo_unico": "00006400",
+      "nombre": "NUEVO CELENDIN",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.58651865,
+      "longitud": -76.53300185
+    },
+    {
+      "codigo_unico": "00006401",
+      "nombre": "PROGRESO",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.6267997,
+      "longitud": -76.51167512
+    },
+    {
+      "codigo_unico": "00006402",
+      "nombre": "UCHUMULLACA",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.60284758,
+      "longitud": -76.50003433
+    },
+    {
+      "codigo_unico": "00006403",
+      "nombre": "CARAÑAYACU",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.52939221,
+      "longitud": -76.52435836
+    },
+    {
+      "codigo_unico": "00006404",
+      "nombre": "SANTA CRUZ DE SHITARIYACU",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.56996906,
+      "longitud": -76.5667516
+    },
+    {
+      "codigo_unico": "00006405",
+      "nombre": "BAGAZAN",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.51304042,
+      "longitud": -76.53403795
+    },
+    {
+      "codigo_unico": "00006406",
+      "nombre": "NUEVO MUNDO",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.5306747,
+      "longitud": -76.54428542
+    },
+    {
+      "codigo_unico": "00006407",
+      "nombre": "SAN JUAN DE TALLIQUIHUI",
+      "provincia": "EL DORADO",
+      "distrito": "SANTA ROSA",
+      "latitud": -6.63627167,
+      "longitud": -76.571475
+    },
+    {
+      "codigo_unico": "00006408",
+      "nombre": "TABALOSOS",
+      "provincia": "LAMAS",
+      "distrito": "TABALOSOS",
+      "latitud": -6.38748361,
+      "longitud": -76.63525183
+    },
+    {
+      "codigo_unico": "00006409",
+      "nombre": "PINTO RECODO",
+      "provincia": "LAMAS",
+      "distrito": "PINTO RECODO",
+      "latitud": -6.37943667,
+      "longitud": -76.60488333
+    },
+    {
+      "codigo_unico": "00006410",
+      "nombre": "CHURUZAPA PINTO RECODO",
+      "provincia": "LAMAS",
+      "distrito": "PINTO RECODO",
+      "latitud": -6.34979,
+      "longitud": -76.63008167
+    },
+    {
+      "codigo_unico": "00006411",
+      "nombre": "MISHQUIYACU PINTO RECODO",
+      "provincia": "LAMAS",
+      "distrito": "PINTO RECODO",
+      "latitud": -6.37211333,
+      "longitud": -76.58123167
+    },
+    {
+      "codigo_unico": "00006412",
+      "nombre": "SHANAO",
+      "provincia": "LAMAS",
+      "distrito": "SHANAO",
+      "latitud": -6.40869119,
+      "longitud": -76.59367848
+    },
+    {
+      "codigo_unico": "00006413",
+      "nombre": "SAN MIGUEL DEL RIO MAYO",
+      "provincia": "LAMAS",
+      "distrito": "TABALOSOS",
+      "latitud": -6.43587333,
+      "longitud": -76.58679333
+    },
+    {
+      "codigo_unico": "00006414",
+      "nombre": "PUCAYACU PANJUI",
+      "provincia": "LAMAS",
+      "distrito": "TABALOSOS",
+      "latitud": -6.48402167,
+      "longitud": -76.58655
+    },
+    {
+      "codigo_unico": "00006415",
+      "nombre": "PONGO DEL CAYNARACHI",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -6.3314675,
+      "longitud": -76.28721808
+    },
+    {
+      "codigo_unico": "00006416",
+      "nombre": "ALFONSO UGARTE",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -6.15408987,
+      "longitud": -76.35516517
+    },
+    {
+      "codigo_unico": "00006417",
+      "nombre": "SAN MIGUEL DE ACHINAMIZA",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -6.29860732,
+      "longitud": -76.16959055
+    },
+    {
+      "codigo_unico": "00006418",
+      "nombre": "ALIANZA",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -6.11543012,
+      "longitud": -76.27447811
+    },
+    {
+      "codigo_unico": "00006419",
+      "nombre": "BONILLA",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -6.21906188,
+      "longitud": -76.27375884
+    },
+    {
+      "codigo_unico": "00006420",
+      "nombre": "NUEVO LAMAS",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -6.19868412,
+      "longitud": -76.34934377
+    },
+    {
+      "codigo_unico": "00006421",
+      "nombre": "YUMBATOS",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -6.32026713,
+      "longitud": -76.29689704
+    },
+    {
+      "codigo_unico": "00006422",
+      "nombre": "SAN JUAN DE SHANUSI",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -6.15438375,
+      "longitud": -76.32849844
+    },
+    {
+      "codigo_unico": "00006423",
+      "nombre": "CHAZUTA",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHAZUTA",
+      "latitud": -6.57220912,
+      "longitud": -76.13347905
+    },
+    {
+      "codigo_unico": "00006424",
+      "nombre": "ACHINAMIZA",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHAZUTA",
+      "latitud": -6.48600851,
+      "longitud": -75.90459905
+    },
+    {
+      "codigo_unico": "00006425",
+      "nombre": "AGUANO MUYUNA",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHAZUTA",
+      "latitud": -6.6106108,
+      "longitud": -76.14783228
+    },
+    {
+      "codigo_unico": "00006426",
+      "nombre": "CALLANAYACU",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHAZUTA",
+      "latitud": -6.57142144,
+      "longitud": -75.91923061
+    },
+    {
+      "codigo_unico": "00006427",
+      "nombre": "TUNUNTUNUMBA",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHAZUTA",
+      "latitud": -6.57223697,
+      "longitud": -76.09357429
+    },
+    {
+      "codigo_unico": "00006428",
+      "nombre": "SHILCAYO",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHAZUTA",
+      "latitud": -6.56421527,
+      "longitud": -76.05601212
+    },
+    {
+      "codigo_unico": "00006429",
+      "nombre": "CURIYACU",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHAZUTA",
+      "latitud": -6.5698835,
+      "longitud": -75.98847249
+    },
+    {
+      "codigo_unico": "00006430",
+      "nombre": "SANTA ROSA DE CHIPAOTA",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHAZUTA",
+      "latitud": -6.5766441,
+      "longitud": -76.08596931
+    },
+    {
+      "codigo_unico": "00006431",
+      "nombre": "PONGO ISLA",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.43829833,
+      "longitud": -75.88581167
+    },
+    {
+      "codigo_unico": "00006432",
+      "nombre": "BARRANQUITA CAYNARACHI",
+      "provincia": "LAMAS",
+      "distrito": "BARRANQUITA",
+      "latitud": -6.25190163,
+      "longitud": -76.0315764
+    },
+    {
+      "codigo_unico": "00006433",
+      "nombre": "PUERTO PIZARRO",
+      "provincia": "LAMAS",
+      "distrito": "BARRANQUITA",
+      "latitud": -6.16266833,
+      "longitud": -75.964485
+    },
+    {
+      "codigo_unico": "00006434",
+      "nombre": "SANTIAGO DE BORJA",
+      "provincia": "LAMAS",
+      "distrito": "BARRANQUITA",
+      "latitud": -8.352281,
+      "longitud": -76.729516
+    },
+    {
+      "codigo_unico": "00006435",
+      "nombre": "SANTA CLARA",
+      "provincia": "LAMAS",
+      "distrito": "BARRANQUITA",
+      "latitud": -8.45052,
+      "longitud": -76.3286
+    },
+    {
+      "codigo_unico": "00006436",
+      "nombre": "EL PIÑAL",
+      "provincia": "LAMAS",
+      "distrito": "BARRANQUITA",
+      "latitud": -6.39427,
+      "longitud": -76.04780167
+    },
+    {
+      "codigo_unico": "00006437",
+      "nombre": "HUIMBAYOC",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.416895,
+      "longitud": -75.76868167
+    },
+    {
+      "codigo_unico": "00006438",
+      "nombre": "NAVARRO",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHIPURANA",
+      "latitud": -6.377995,
+      "longitud": -75.73103333
+    },
+    {
+      "codigo_unico": "00006439",
+      "nombre": "YARINA",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHIPURANA",
+      "latitud": -6.42618333,
+      "longitud": -75.863275
+    },
+    {
+      "codigo_unico": "00006440",
+      "nombre": "TIPISHCA",
+      "provincia": "SAN MARTIN",
+      "distrito": "CHIPURANA",
+      "latitud": -6.33309833,
+      "longitud": -75.70214167
+    },
+    {
+      "codigo_unico": "00006441",
+      "nombre": "MIRAFLORES",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.435645,
+      "longitud": -75.80634833
+    },
+    {
+      "codigo_unico": "00006442",
+      "nombre": "SAN JOSE 2 DE MAYO",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.39808167,
+      "longitud": -75.70599
+    },
+    {
+      "codigo_unico": "00006443",
+      "nombre": "LECHE",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.52741167,
+      "longitud": -75.66997667
+    },
+    {
+      "codigo_unico": "00006444",
+      "nombre": "SANTA ROSILLO CHIPURANA",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.666355,
+      "longitud": -75.5931
+    },
+    {
+      "codigo_unico": "00006445",
+      "nombre": "SANTA MARTHA",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.43103333,
+      "longitud": -75.70051667
+    },
+    {
+      "codigo_unico": "00006446",
+      "nombre": "SAN JOSE DE YANAYACU",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.55568833,
+      "longitud": -75.6386
+    },
+    {
+      "codigo_unico": "00006447",
+      "nombre": "PUCALLPA",
+      "provincia": "SAN MARTIN",
+      "distrito": "HUIMBAYOC",
+      "latitud": -6.45271167,
+      "longitud": -75.84493333
+    },
+    {
+      "codigo_unico": "00006448",
+      "nombre": "REFORMA",
+      "provincia": "SAN MARTIN",
+      "distrito": "PAPAPLAYA",
+      "latitud": -6.31726633,
+      "longitud": -75.69789707
+    },
+    {
+      "codigo_unico": "00006449",
+      "nombre": "HOSPITAL RURAL DE PAPAPLAYA",
+      "provincia": "SAN MARTIN",
+      "distrito": "PAPAPLAYA",
+      "latitud": -6.21182554,
+      "longitud": -75.78322836
+    },
+    {
+      "codigo_unico": "00006450",
+      "nombre": "SANTA ELENA",
+      "provincia": "LAMAS",
+      "distrito": "BARRANQUITA",
+      "latitud": -6.153425,
+      "longitud": -75.91983167
+    },
+    {
+      "codigo_unico": "00006451",
+      "nombre": "PELEJO",
+      "provincia": "SAN MARTIN",
+      "distrito": "EL PORVENIR",
+      "latitud": -6.21375558,
+      "longitud": -75.80130393
+    },
+    {
+      "codigo_unico": "00006452",
+      "nombre": "ASUNCION",
+      "provincia": "SAN MARTIN",
+      "distrito": "PAPAPLAYA",
+      "latitud": -6.29263578,
+      "longitud": -75.72431223
+    },
+    {
+      "codigo_unico": "00006453",
+      "nombre": "PUERTO MERCEDES",
+      "provincia": "SAN MARTIN",
+      "distrito": "PAPAPLAYA",
+      "latitud": -6.24787346,
+      "longitud": -75.77744708
+    },
+    {
+      "codigo_unico": "00006454",
+      "nombre": "SAN JUAN RIO HUALLAGA",
+      "provincia": "SAN MARTIN",
+      "distrito": "PAPAPLAYA",
+      "latitud": -6.26014414,
+      "longitud": -75.76838773
+    },
+    {
+      "codigo_unico": "00006455",
+      "nombre": "SAN ANTONIO  RIO HUALLAGA",
+      "provincia": "SAN MARTIN",
+      "distrito": "PAPAPLAYA",
+      "latitud": -6.30603479,
+      "longitud": -75.72214745
+    },
+    {
+      "codigo_unico": "00006456",
+      "nombre": "NUEVO SAN JUAN",
+      "provincia": "SAN MARTIN",
+      "distrito": "EL PORVENIR",
+      "latitud": -6.24030466,
+      "longitud": -75.84027044
+    },
+    {
+      "codigo_unico": "00006457",
+      "nombre": "HOSPITAL RURAL  PICOTA",
+      "provincia": "PICOTA",
+      "distrito": "PICOTA",
+      "latitud": -6.91805902,
+      "longitud": -76.3302071
+    },
+    {
+      "codigo_unico": "00006458",
+      "nombre": "ALMIRANTE GRAU BOMBONAJILLO",
+      "provincia": "BELLAVISTA",
+      "distrito": "BAJO BIAVO",
+      "latitud": -7.12182761,
+      "longitud": -76.28594062
+    },
+    {
+      "codigo_unico": "00006459",
+      "nombre": "BARRANQUITA PICOTA",
+      "provincia": "PICOTA",
+      "distrito": "PICOTA",
+      "latitud": -6.89221656,
+      "longitud": -76.31183241
+    },
+    {
+      "codigo_unico": "00006460",
+      "nombre": "SANTA ROSILLO PICOTA",
+      "provincia": "PICOTA",
+      "distrito": "PICOTA",
+      "latitud": -6.92213474,
+      "longitud": -76.36613443
+    },
+    {
+      "codigo_unico": "00006461",
+      "nombre": "WINGE",
+      "provincia": "PICOTA",
+      "distrito": "PICOTA",
+      "latitud": -6.95822662,
+      "longitud": -76.32613046
+    },
+    {
+      "codigo_unico": "00006462",
+      "nombre": "PUCACACA",
+      "provincia": "PICOTA",
+      "distrito": "PUCACACA",
+      "latitud": -6.85136059,
+      "longitud": -76.34464816
+    },
+    {
+      "codigo_unico": "00006463",
+      "nombre": "BUENOS AIRES",
+      "provincia": "PICOTA",
+      "distrito": "BUENOS AIRES",
+      "latitud": -6.78937,
+      "longitud": -76.32944
+    },
+    {
+      "codigo_unico": "00006464",
+      "nombre": "CEDRO PAMPA",
+      "provincia": "PICOTA",
+      "distrito": "PUCACACA",
+      "latitud": -6.86349874,
+      "longitud": -76.32403415
+    },
+    {
+      "codigo_unico": "00006465",
+      "nombre": "PAUJILZAPA",
+      "provincia": "PICOTA",
+      "distrito": "BUENOS AIRES",
+      "latitud": -6.77919333,
+      "longitud": -76.42583333
+    },
+    {
+      "codigo_unico": "00006466",
+      "nombre": "STA. ROSILLO DE UPAQUIHUA",
+      "provincia": "PICOTA",
+      "distrito": "BUENOS AIRES",
+      "latitud": -6.70757167,
+      "longitud": -76.42747167
+    },
+    {
+      "codigo_unico": "00006467",
+      "nombre": "TRES UNIDOS",
+      "provincia": "PICOTA",
+      "distrito": "TRES UNIDOS",
+      "latitud": -6.80207708,
+      "longitud": -76.23439823
+    },
+    {
+      "codigo_unico": "00006468",
+      "nombre": "PILLUANA",
+      "provincia": "PICOTA",
+      "distrito": "PILLUANA",
+      "latitud": -6.77813598,
+      "longitud": -76.29277256
+    },
+    {
+      "codigo_unico": "00006469",
+      "nombre": "MISHQUIYACU",
+      "provincia": "PICOTA",
+      "distrito": "PILLUANA",
+      "latitud": -8.03595,
+      "longitud": -76.68514
+    },
+    {
+      "codigo_unico": "00006470",
+      "nombre": "SAN CRISTOBAL DE SISA",
+      "provincia": "PICOTA",
+      "distrito": "SAN HILARION",
+      "latitud": -7.00421637,
+      "longitud": -76.44061952
+    },
+    {
+      "codigo_unico": "00006471",
+      "nombre": "CASPIZAPA",
+      "provincia": "PICOTA",
+      "distrito": "CASPISAPA",
+      "latitud": -6.9562888,
+      "longitud": -76.41980425
+    },
+    {
+      "codigo_unico": "00006472",
+      "nombre": "NUEVO EGIPTO",
+      "provincia": "PICOTA",
+      "distrito": "SAN HILARION",
+      "latitud": -6.96964101,
+      "longitud": -76.501412
+    },
+    {
+      "codigo_unico": "00006473",
+      "nombre": "NUEVA ESPERANZA",
+      "provincia": "PICOTA",
+      "distrito": "SAN HILARION",
+      "latitud": -6.97320543,
+      "longitud": -76.47163214
+    },
+    {
+      "codigo_unico": "00006474",
+      "nombre": "PUERTO RICO",
+      "provincia": "PICOTA",
+      "distrito": "SAN CRISTOBAL",
+      "latitud": -6.99229396,
+      "longitud": -76.42439803
+    },
+    {
+      "codigo_unico": "00006475",
+      "nombre": "LEONCIO PRADO",
+      "provincia": "PICOTA",
+      "distrito": "TINGO DE PONASA",
+      "latitud": -6.99146732,
+      "longitud": -76.23352952
+    },
+    {
+      "codigo_unico": "00006476",
+      "nombre": "HUAÑIPO",
+      "provincia": "PICOTA",
+      "distrito": "TINGO DE PONASA",
+      "latitud": -7.00452999,
+      "longitud": -76.19651637
+    },
+    {
+      "codigo_unico": "00006477",
+      "nombre": "SHAMBOYACU",
+      "provincia": "PICOTA",
+      "distrito": "SHAMBOYACU",
+      "latitud": -7.02222742,
+      "longitud": -76.13245761
+    },
+    {
+      "codigo_unico": "00006478",
+      "nombre": "VISTA ALEGRE",
+      "provincia": "PICOTA",
+      "distrito": "SHAMBOYACU",
+      "latitud": -7.05233385,
+      "longitud": -76.10153055
+    },
+    {
+      "codigo_unico": "00006479",
+      "nombre": "ALFONSO UGARTE",
+      "provincia": "PICOTA",
+      "distrito": "SHAMBOYACU",
+      "latitud": -6.99575838,
+      "longitud": -76.16688923
+    },
+    {
+      "codigo_unico": "00006480",
+      "nombre": "SIMON BOLIVAR",
+      "provincia": "PICOTA",
+      "distrito": "SHAMBOYACU",
+      "latitud": -7.04140342,
+      "longitud": -76.11178055
+    },
+    {
+      "codigo_unico": "00006481",
+      "nombre": "TINGO DE PONAZA",
+      "provincia": "PICOTA",
+      "distrito": "TINGO DE PONASA",
+      "latitud": -6.93549797,
+      "longitud": -76.25270177
+    },
+    {
+      "codigo_unico": "00006482",
+      "nombre": "AYPENA",
+      "provincia": "PICOTA",
+      "distrito": "TINGO DE PONASA",
+      "latitud": -6.95733698,
+      "longitud": -76.25768842
+    },
+    {
+      "codigo_unico": "00006483",
+      "nombre": "MARISCAL CASTILLA",
+      "provincia": "PICOTA",
+      "distrito": "TINGO DE PONASA",
+      "latitud": -6.89715502,
+      "longitud": -76.26384532
+    },
+    {
+      "codigo_unico": "00006485",
+      "nombre": "HOSPITAL RURAL SAN JOSE DE SISA",
+      "provincia": "EL DORADO",
+      "distrito": "SAN JOSE DE SISA",
+      "latitud": -6.61475542,
+      "longitud": -76.68859624
+    },
+    {
+      "codigo_unico": "00006486",
+      "nombre": "NAUTA",
+      "provincia": "EL DORADO",
+      "distrito": "SAN JOSE DE SISA",
+      "latitud": -6.65366544,
+      "longitud": -76.73027305
+    },
+    {
+      "codigo_unico": "00006487",
+      "nombre": "SANTA CRUZ",
+      "provincia": "EL DORADO",
+      "distrito": "SAN JOSE DE SISA",
+      "latitud": -6.61361396,
+      "longitud": -76.72976232
+    },
+    {
+      "codigo_unico": "00006488",
+      "nombre": "SANTA MARTHA",
+      "provincia": "EL DORADO",
+      "distrito": "SANTA ROSA",
+      "latitud": -6.67551154,
+      "longitud": -76.62358674
+    },
+    {
+      "codigo_unico": "00006489",
+      "nombre": "SAN JUAN DE MIRAFLORES",
+      "provincia": "EL DORADO",
+      "distrito": "SAN JOSE DE SISA",
+      "latitud": -6.61478736,
+      "longitud": -76.74636456
+    },
+    {
+      "codigo_unico": "00006490",
+      "nombre": "HUAJA",
+      "provincia": "EL DORADO",
+      "distrito": "SAN JOSE DE SISA",
+      "latitud": -6.59520631,
+      "longitud": -76.75032306
+    },
+    {
+      "codigo_unico": "00006491",
+      "nombre": "AMINIO",
+      "provincia": "EL DORADO",
+      "distrito": "SHATOJA",
+      "latitud": -6.55415636,
+      "longitud": -76.68561063
+    },
+    {
+      "codigo_unico": "00006492",
+      "nombre": "SAN MARTIN DE ALAO",
+      "provincia": "EL DORADO",
+      "distrito": "SAN MARTIN",
+      "latitud": -6.51317333,
+      "longitud": -76.73925
+    },
+    {
+      "codigo_unico": "00006493",
+      "nombre": "SHATOJA",
+      "provincia": "EL DORADO",
+      "distrito": "SHATOJA",
+      "latitud": -6.53101865,
+      "longitud": -76.71940418
+    },
+    {
+      "codigo_unico": "00006494",
+      "nombre": "SINAMI",
+      "provincia": "EL DORADO",
+      "distrito": "SAN MARTIN",
+      "latitud": -6.48202306,
+      "longitud": -76.80187091
+    },
+    {
+      "codigo_unico": "00006496",
+      "nombre": "AGUA BLANCA",
+      "provincia": "EL DORADO",
+      "distrito": "AGUA BLANCA",
+      "latitud": -6.72580816,
+      "longitud": -76.6920135
+    },
+    {
+      "codigo_unico": "00006497",
+      "nombre": "SANTA ROSA",
+      "provincia": "EL DORADO",
+      "distrito": "SANTA ROSA",
+      "latitud": -6.74667549,
+      "longitud": -76.62310311
+    },
+    {
+      "codigo_unico": "00006498",
+      "nombre": "PACASMAYO",
+      "provincia": "EL DORADO",
+      "distrito": "AGUA BLANCA",
+      "latitud": -6.70047843,
+      "longitud": -76.71250015
+    },
+    {
+      "codigo_unico": "00006500",
+      "nombre": "BARRANQUITA RIO SISA",
+      "provincia": "EL DORADO",
+      "distrito": "SANTA ROSA",
+      "latitud": -6.73837649,
+      "longitud": -76.59345871
+    },
+    {
+      "codigo_unico": "00006501",
+      "nombre": "SANTA ELENA",
+      "provincia": "EL DORADO",
+      "distrito": "SANTA ROSA",
+      "latitud": -6.73791387,
+      "longitud": -76.57790961
+    },
+    {
+      "codigo_unico": "00006510",
+      "nombre": "RAMON CASTILLA",
+      "provincia": "EL DORADO",
+      "distrito": "SANTA ROSA",
+      "latitud": -6.74638942,
+      "longitud": -76.56983693
+    },
+    {
+      "codigo_unico": "00006784",
+      "nombre": "ALTO ANDINO",
+      "provincia": "LAMAS",
+      "distrito": "CUÑUMBUQUI",
+      "latitud": -6.66886553,
+      "longitud": -76.5554315
+    },
+    {
+      "codigo_unico": "00006810",
+      "nombre": "VISTOSO GRANDE",
+      "provincia": "LAMAS",
+      "distrito": "ZAPATERO",
+      "latitud": -6.49689496,
+      "longitud": -76.54702127
+    },
+    {
+      "codigo_unico": "00006902",
+      "nombre": "NUEVO LORETO",
+      "provincia": "PICOTA",
+      "distrito": "SHAMBOYACU",
+      "latitud": -7.21726307,
+      "longitud": -76.06468854
+    },
+    {
+      "codigo_unico": "00007321",
+      "nombre": "EL PORVENIR",
+      "provincia": "BELLAVISTA",
+      "distrito": "BAJO BIAVO",
+      "latitud": -7.11702393,
+      "longitud": -76.16564706
+    },
+    {
+      "codigo_unico": "00007644",
+      "nombre": "PACAYPAMPA",
+      "provincia": "EL DORADO",
+      "distrito": "SAN MARTIN",
+      "latitud": -6.376805,
+      "longitud": -76.90111333
+    },
+    {
+      "codigo_unico": "00007391",
+      "nombre": "CASHNAHUASI",
+      "provincia": "EL DORADO",
+      "distrito": "SAN MARTIN",
+      "latitud": -6.44007598,
+      "longitud": -76.8623366
+    },
+    {
+      "codigo_unico": "00007392",
+      "nombre": "BUENA VISTA",
+      "provincia": "EL DORADO",
+      "distrito": "SAN MARTIN",
+      "latitud": -6.44290333,
+      "longitud": -76.75270833
+    },
+    {
+      "codigo_unico": "00007401",
+      "nombre": "SANANGO",
+      "provincia": "LAMAS",
+      "distrito": "BARRANQUITA",
+      "latitud": -6.333835,
+      "longitud": -75.98738
+    },
+    {
+      "codigo_unico": "00009893",
+      "nombre": "NUEVO CONTROL",
+      "provincia": "BELLAVISTA",
+      "distrito": "BAJO BIAVO",
+      "latitud": -7.10499167,
+      "longitud": -76.32554833
+    },
+    {
+      "codigo_unico": "00011491",
+      "nombre": "LIBANO",
+      "provincia": "BELLAVISTA",
+      "distrito": "BAJO BIAVO",
+      "latitud": -7.13292195,
+      "longitud": -76.16652161
+    },
+    {
+      "codigo_unico": "00015377",
+      "nombre": "HUNGURAHUI PAMPA",
+      "provincia": "LAMAS",
+      "distrito": "TABALOSOS",
+      "latitud": -6.541965,
+      "longitud": -76.59155833
+    },
+    {
+      "codigo_unico": "00019396",
+      "nombre": "CENTRO DE SALUD TARAPOTO",
+      "provincia": "SAN MARTIN",
+      "distrito": "TARAPOTO",
+      "latitud": -6.48944667,
+      "longitud": -76.35849333
+    },
+    {
+      "codigo_unico": "00019769",
+      "nombre": "NUEVO TOCACHE",
+      "provincia": "LAMAS",
+      "distrito": "CAYNARACHI",
+      "latitud": -5.96725472,
+      "longitud": -76.45295682
+    },
+    {
+      "codigo_unico": "00026698",
+      "nombre": "CENTRO DE SALUD MENTAL COMUNITARIO LA BANDA DE SHILCAYO",
+      "provincia": "SAN MARTIN",
+      "distrito": "LA BANDA DE SHILCAYO",
+      "latitud": -6.4824784,
+      "longitud": -76.3726891
+    },
+    {
+      "codigo_unico": "00034440",
+      "nombre": "PUESTO DE SALUD SANTA ROSA DE HUAYALI",
+      "provincia": "SAN MARTIN",
+      "distrito": "SAUCE",
+      "latitud": -6.6893864,
+      "longitud": -76.21025
+    },
+    {
+      "codigo_unico": "00035285",
+      "nombre": "PUESTO DE SALUD ALTO PALMERAS",
+      "provincia": "EL DORADO",
+      "distrito": "SANTA ROSA",
+      "latitud": -6.61409611,
+      "longitud": -76.59371187
+    },
+    {
+      "codigo_unico": "00033132",
+      "nombre": "HOGAR PROTEGIDO SAN MARTIN",
+      "provincia": "SAN MARTIN",
+      "distrito": "LA BANDA DE SHILCAYO",
+      "latitud": -6.4947392,
+      "longitud": -76.3488112
+    },
+    {
+      "codigo_unico": "00035307",
+      "nombre": "CENTRO DE SALUD MENTAL COMUNITARIO LAMAS",
+      "provincia": "LAMAS",
+      "distrito": "LAMAS",
+      "latitud": -6.42060156,
+      "longitud": -76.51648061
+    },
+    {
+      "codigo_unico": "00037319",
+      "nombre": "CENTRO DE SALUD MENTAL COMUNITARIO PICOTA",
+      "provincia": "PICOTA",
+      "distrito": "PICOTA",
+      "latitud": -6.918425,
+      "longitud": -76.3299
+    }
+  ],
+  "pendientes": [
+    {
+      "id": 46965,
+      "codigo": "00006484",
+      "nombre": "LOS ANGELES",
+      "reason": "Coordenadas ausentes o fuera de San Martín"
+    },
+    {
+      "id": 51240,
+      "codigo": "00006495",
+      "nombre": "ALTO ROQUE",
+      "reason": "Coordenadas ausentes o fuera de San Martín"
+    },
+    {
+      "id": 52127,
+      "codigo": "00006364",
+      "nombre": "TUPAC AMARU TARAPOTO",
+      "reason": "Coordenadas ausentes o fuera de San Martín"
+    },
+    {
+      "id": 59763,
+      "codigo": "00006360",
+      "nombre": "CENTRO MATERNO PERINATAL TARAPOTO",
+      "reason": "Coordenadas ausentes o fuera de San Martín"
+    }
+  ]
+}
