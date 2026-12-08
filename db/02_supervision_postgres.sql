@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS dbo.usuarios (
   activo boolean NOT NULL DEFAULT true, fecha_creacion timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   fecha_modificacion timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, ultimo_acceso timestamptz
 );
+ALTER TABLE dbo.usuarios ADD COLUMN IF NOT EXISTS profesion varchar(120);
 CREATE SCHEMA IF NOT EXISTS dbo;
 ALTER TABLE dbo.usuarios ADD COLUMN IF NOT EXISTS correo varchar(254);
 ALTER TABLE dbo.usuarios ADD COLUMN IF NOT EXISTS correo_verificado_en timestamptz;

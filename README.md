@@ -237,18 +237,20 @@ Recalcular (UI)  ->  POST /api/sync  ->  refreshStaging(anio)  ->  calcular(anio
 
 ## 6. API
 
-> Todos los endpoints exigen `Authorization: Bearer <token>`, salvo `/api/health` y
-> `/api/auth/login`. Los endpoints marcados **ADMIN** responden `403` para coordinadores.
+> Todos los endpoints exigen `Authorization: Bearer <token>`, salvo salud y las rutas públicas de autenticación (`/api/auth/config`, `login`, `verify-code`, `resend-code`, `activate`, `password/forgot`, `password/reset`, `refresh` y `logout`). Los endpoints marcados **ADMIN** responden `403` para coordinadores.
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/health` | Estado de la API y de SQL Server (público) |
-| POST | `/api/auth/login` | `{ usuario, password }` → `{ token, usuario }` (público) |
+| POST | `/api/auth/login` | `{ identificador, password, captchaToken }` → sesión o OTP transitorio para cuentas no activadas |
+| POST | `/api/auth/activate` | `{ token, password }` → verifica correo y configura la contraseña |
+| POST | `/api/auth/password/forgot` | `{ identificador, captchaToken }` → solicita activación o recuperación por correo |
+| POST | `/api/auth/password/reset` | `{ token, password }` → cambia contraseña y revoca sesiones |
 | GET | `/api/auth/me` | Usuario y estrategias permitidas de la sesión actual |
-| POST | `/api/auth/password` | `{ actual, nueva }` → cambia la propia contraseña |
 | GET | `/api/usuarios` | **ADMIN** · Lista de usuarios con sus estrategias |
 | POST | `/api/usuarios` | **ADMIN** · Crea usuario |
-| PUT | `/api/usuarios/:id` | **ADMIN** · Actualiza usuario, rol, estado, contraseña y estrategias |
+| POST | `/api/usuarios/:id/enviar-enlace` | **ADMIN** · Envía activación o recuperación |
+| PUT | `/api/usuarios/:id` | **ADMIN** · Actualiza usuario, rol, estado y estrategias |
 | GET | `/api/estrategias` | Estrategias con conteo de reglas |
 | GET | `/api/anios` | Años disponibles (cache, sin escanear el HIS) |
 | GET | `/api/establecimientos` | Catálogo OGESSBM (912 registros) |
@@ -271,9 +273,9 @@ Recalcular (UI)  ->  POST /api/sync  ->  refreshStaging(anio)  ->  calcular(anio
 | `ADMIN` | Ve todas las estrategias, el módulo **Análisis** y **Administración de usuarios**. Puede crear/editar/eliminar reglas, importar y recalcular. |
 | `COORDINADOR` | Solo ve las estrategias asignadas en `UsuarioEstrategias`. No ve Análisis ni Administración y no puede editar, importar ni recalcular. |
 
-- La contraseña se guarda con **scrypt + sal aleatoria**; nunca en texto plano.
-- La sesión es un token **HMAC-SHA256** con expiración (12 h por defecto). El frontend lo envía como
-  `Bearer` y cierra la sesión automáticamente ante un `401`.
+- La contraseña se guarda con **scrypt + sal aleatoria**; nunca en texto plano. Los enlaces guardan solo el hash del token y se usan una vez.
+- El ingreso habitual usa usuario y contraseña; las cuentas existentes aún no activadas conservan el OTP temporal durante la transición.
+- La sesión usa JWT **HMAC-SHA256** de 5 minutos y refresh token HttpOnly de hasta 8 horas. El frontend lo envía como `Bearer` y cierra la sesión automáticamente ante un `401`.
 - El backend valida el rol y las estrategias **en cada petición**; ocultar pestañas en la UI es solo
   una ayuda visual, no el control de acceso.
 - Un coordinador sin estrategias asignadas no puede crearse desde la UI/API.
@@ -285,16 +287,16 @@ Recalcular (UI)  ->  POST /api/sync  ->  refreshStaging(anio)  ->  calcular(anio
 cd server
 
 # Administrador
-node scripts/crear-usuario.js --usuario admin --nombre "Administrador" --rol ADMIN --password "Admin2026!"
+node scripts/crear-usuario.js --usuario admin --nombre "Administrador" --rol ADMIN
 
 # Coordinador limitado a una estrategia
 node scripts/crear-usuario.js --usuario coord.ocular --nombre "Coordinador Salud Ocular" `
-  --rol COORDINADOR --password "Ocular2026!" --estrategias SALUD_OCULAR
+  --rol COORDINADOR --estrategias SALUD_OCULAR
 
 # Varias estrategias: --estrategias SALUD_OCULAR,NO_TRANSMISIBLE
 ```
 
-Después del primer ingreso, cambie la contraseña desde el botón **Clave** del pie del menú lateral.
+Las cuentas creadas por el script quedan pendientes de activación. Después de entrar con el OTP temporal, envíe el enlace desde **Administración → Usuarios**. Las cuentas creadas desde la interfaz reciben la invitación automáticamente.
 
 ---
 

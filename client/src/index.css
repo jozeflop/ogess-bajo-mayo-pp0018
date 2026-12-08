@@ -151,12 +151,32 @@ body {
 .auth-back { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 36px; margin-left: -7px; border-radius: 8px; color: #158b8d; cursor: pointer; }
 .auth-back:hover { background: #eef8f8; color: #075f63; }
 .auth-field label { display: block; margin-bottom: 9px; font-size: 14px; line-height: 20px; font-weight: 550; color: #334a60; }
+.auth-field + .auth-field { margin-top: 18px; }
+.auth-password-field + .auth-password-field { margin-top: 24px; }
 .auth-input-wrap { position: relative; }
 .auth-input-wrap > svg { position: absolute; top: 17px; left: 15px; color: #829aa6; pointer-events: none; }
-.auth-input-wrap input { width: 100%; height: 54px; border-radius: 10px; border: 1px solid #b9cbd3; background: #f4f8f9; padding: 0 15px 0 45px; font-size: 16px; color: #233b50; outline: none; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.auth-input-wrap input { width: 100%; height: 54px; border-radius: 10px; border: 1px solid #b9cbd3; background: #f4f8f9; padding: 0 48px 0 45px; font-size: 16px; color: #233b50; outline: none; transition: border-color 160ms ease, box-shadow 160ms ease; }
 .auth-input-wrap input::placeholder { color: #9aabb9; }
 .auth-input-wrap input:focus { border-color: #149ca0; box-shadow: 0 0 0 3px #149ca019; }
 .auth-input-wrap input:autofill { box-shadow: 0 0 0 100px #f8fbfc inset; -webkit-text-fill-color: #233b50; }
+.auth-password-toggle { position: absolute; top: 50%; right: 9px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #6f8997; cursor: pointer; transform: translateY(-50%); }
+.auth-password-toggle:hover { background: #e6f0f1; color: #087c82; }
+.auth-password-toggle:focus-visible { outline: 2px solid #15999d; outline-offset: 1px; }
+.password-strength { margin-top: 9px; }
+.password-strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.password-strength-bars span { height: 4px; border-radius: 4px; background: #d3dee2; transition: background-color 160ms ease; }
+.password-strength[data-level="1"] .password-strength-bars .is-filled { background: #d94b55; }
+.password-strength[data-level="2"] .password-strength-bars .is-filled { background: #e3a22d; }
+.password-strength[data-level="3"] .password-strength-bars .is-filled { background: #15999d; }
+.password-strength[data-level="4"] .password-strength-bars .is-filled { background: #22965a; }
+.password-strength-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; color: #718196; font-size: 12px; line-height: 1.4; }
+.password-strength-label { color: #718196; }
+.password-strength[data-level="1"] .password-strength-label { color: #b83f49; }
+.password-strength[data-level="2"] .password-strength-label { color: #9a6815; }
+.password-strength[data-level="3"] .password-strength-label { color: #08777c; }
+.password-strength[data-level="4"] .password-strength-label { color: #197647; }
+.password-length { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; }
+.password-length.is-complete { color: #19864f; font-weight: 650; }
 .auth-captcha { width: 100%; min-height: 65px; margin-top: 20px; }
 .auth-captcha > div { width: 100%; }
 .auth-captcha-widget.is-hidden { display: none; }
@@ -179,6 +199,7 @@ body {
 .auth-code-wrap input:focus-visible { outline: none; outline-offset: 0; }
 .auth-error { display: flex; gap: 10px; align-items: flex-start; padding: 12px; margin-bottom: 20px; border: 1px solid #f1cbd1; border-radius: 10px; background: #fff6f7; color: #963f52; font-size: 13px; line-height: 1.5; }
 .auth-error svg { flex-shrink: 0; margin-top: 1px; }
+.auth-success { padding: 12px; margin-bottom: 20px; border: 1px solid #b7e3d0; border-radius: 10px; background: #f0fbf6; color: #16734a; font-size: 13px; line-height: 1.5; }
 .auth-code-wrap { position: relative; border-radius: 10px; }
 .auth-code-slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
 .auth-code-slot { height: 52px; display: grid; place-items: center; border: 1px solid #cedbe1; border-radius: 8px; background: #fff; color: #1f3c4d; font-size: 20px; font-weight: 550; font-variant-numeric: tabular-nums; }

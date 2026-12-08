@@ -74,7 +74,7 @@ export function verificarToken(token) {
 
 export async function cargarUsuario(idUsuario) {
   const rows = await query(
-    `SELECT id_usuario, usuario, nombre, correo, rol, activo, foto_perfil
+    `SELECT id_usuario, usuario, nombre, profesion, correo, rol, activo, foto_perfil
      FROM dbo.Usuarios WHERE id_usuario = ?`,
     [Number(idUsuario)]
   );
@@ -96,6 +96,7 @@ export async function cargarUsuario(idUsuario) {
     id_usuario: user.id_usuario,
     usuario: user.usuario,
     nombre: user.nombre,
+    profesion: user.profesion || '',
     correo: user.correo || null,
     foto_perfil: user.foto_perfil || null,
     rol: user.rol,

@@ -30,7 +30,7 @@ import dns from 'node:dns';
 import { fileURLToPath } from 'node:url';
 
 import { query, execute, ping, closePool } from './db.js';
-import { correoOtpConfigurado, enviarCodigoOtp } from './services/email-otp.js';
+import { correoOtpConfigurado, enviarCodigoOtp, enviarEnlaceCredencial } from './services/email-otp.js';
 import { normalizarRegla, mapEstrategia, mapUnidad } from './services/normalizer.js';
 import { importarReglas } from './services/importer.js';
 import { sincronizar, ultimoSync, aniosDisponibles } from './services/engine.js';
@@ -40,6 +40,7 @@ import { importarTramaHIS, listarImportacionesHIS, listarIndicadoresNominales, a
 import {
   ROLES,
   hashPassword,
+  verifyPassword,
   firmarToken,
   cargarUsuario,
   autenticar,
@@ -61,7 +62,7 @@ app.use(express.json({ limit: '50mb' }));
 
 /* Sesion: todo /api exige token salvo health y login. */
 app.use('/api', (req, res, next) => {
-  const publicRoutes = ['/health', '/auth/config', '/auth/login', '/auth/verify-code', '/auth/resend-code', '/auth/refresh', '/auth/logout'];
+  const publicRoutes = ['/health', '/auth/config', '/auth/login', '/auth/verify-code', '/auth/resend-code', '/auth/activate', '/auth/password/forgot', '/auth/password/reset', '/auth/refresh', '/auth/logout'];
   if (publicRoutes.includes(req.path)) return next();
   return autenticar(req, res, next);
 });
@@ -229,6 +230,50 @@ function hashCodigoOtp(id, codigo) {
 function hashRefreshToken(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
 }
+function hashTokenCuenta(token) {
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+function urlEnlaceCuenta(req, proposito, token) {
+  const configurado = String(process.env.APP_BASE_URL || '').trim();
+  const origenSolicitado = String(req.headers.origin || '').trim();
+  let base = configurado || (CORS_ORIGINS.includes(origenSolicitado) ? origenSolicitado : '');
+  if (!base) {
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    if (host && origenSeguro(req)) base = `${proto}://${host}`;
+  }
+  if (!base) throw new Error('APP_BASE_URL_NOT_CONFIGURED');
+  const parsed = new URL(base);
+  if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('APP_BASE_URL_INVALID');
+  const ruta = parsed.pathname.replace(/\/+$/, '');
+  return `${parsed.origin}${ruta}/#${proposito === 'ACTIVACION' ? 'activar' : 'restablecer'}=${encodeURIComponent(token)}`;
+}
+async function emitirEnlaceCredencial(idUsuario, req, proposito) {
+  let tokenHash = '';
+  try {
+    const rows = await query('SELECT id_usuario, usuario, nombre, correo, activo FROM dbo.Usuarios WHERE id_usuario = ? LIMIT 1', [idUsuario]);
+    const usuario = rows[0];
+    if (!usuario || !usuario.activo || !correoValido(normalizarCorreo(usuario.correo))) return { sent: false };
+    const solicitudes = await query("SELECT COUNT(*)::int AS total FROM dbo.auth_account_tokens WHERE id_usuario = ? AND proposito = ? AND creado_en > CURRENT_TIMESTAMP - INTERVAL '15 minutes'", [idUsuario, proposito]);
+    if (Number(solicitudes[0]?.total || 0) >= 5) return { sent: false };
+    const token = crypto.randomBytes(32).toString('base64url');
+    tokenHash = hashTokenCuenta(token);
+    await execute('UPDATE dbo.auth_account_tokens SET consumido_en = CURRENT_TIMESTAMP WHERE id_usuario = ? AND proposito = ? AND consumido_en IS NULL', [idUsuario, proposito]);
+    await execute(
+      "INSERT INTO dbo.auth_account_tokens (id, id_usuario, token_hash, proposito, expira_en) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP + CASE WHEN ? = 'ACTIVACION' THEN INTERVAL '24 hours' ELSE INTERVAL '30 minutes' END)",
+      [crypto.randomUUID(), idUsuario, tokenHash, proposito, proposito]
+    );
+    await enviarEnlaceCredencial({ destinatario: normalizarCorreo(usuario.correo), nombre: usuario.nombre, usuario: usuario.usuario, url: urlEnlaceCuenta(req, proposito, token), proposito });
+    return { sent: true };
+  } catch (error) {
+    if (tokenHash) await execute('UPDATE dbo.auth_account_tokens SET consumido_en = CURRENT_TIMESTAMP WHERE token_hash = ? AND consumido_en IS NULL', [tokenHash]).catch(() => {});
+    console.error(error?.code ? 'Fallo de envío de enlace de cuenta. Código SMTP: ' + error.code : 'Fallo de envío de enlace de cuenta.');
+    return { sent: false };
+  }
+}
+function validarNuevaPassword(password) {
+  return typeof password === 'string' && password.length >= 15 && password.length <= 1024;
+}
 function compararHashSeguro(a, b) {
   const esperado = Buffer.from(String(a || '').trim(), 'hex');
   const recibido = Buffer.from(String(b || '').trim(), 'hex');
@@ -336,15 +381,24 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   if (!turnstileConfigurado()) return responderCaptchaNoConfigurado(res);
   if (!await validarTurnstile(req.body?.captchaToken)) return res.status(403).json({ error: 'Completa nuevamente la verificación de seguridad.' });
-  const correo = normalizarCorreo(req.body?.identificador || req.body?.correo || req.body?.email);
-  if (correo && !correoValido(correo)) return res.status(400).json({ error: 'Ingresa un correo electrónico válido.' });
-  if (!correoOtpConfigurado()) return res.status(503).json({ error: 'El acceso por correo todavía no está configurado. Contacta al administrador.' });
-
-  const rows = await query("SELECT id_usuario, usuario, correo, activo FROM dbo.Usuarios WHERE lower(correo) = ? LIMIT 1", [correo]);
+  const identificador = texto(req.body?.identificador || req.body?.usuario, 60);
+  const password = String(req.body?.password || '');
+  if (!identificador) return res.status(400).json({ error: 'Ingresa tu usuario.' });
+  const rows = await query("SELECT id_usuario, usuario, correo, correo_verificado_en, password_hash, password_salt, credenciales_activadas_en, activo FROM dbo.Usuarios WHERE lower(usuario) = lower(?) LIMIT 1", [identificador]);
   const row = rows[0];
-  if (!row || !row.activo || !correoValido(normalizarCorreo(row.correo))) {
-    return res.status(401).json({ error: 'No se pudo iniciar sesión con ese correo. Verifica los datos o contacta al administrador.' });
+  if (!row || !row.activo) return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
+
+  if (row.credenciales_activadas_en) {
+    if (!password || !verifyPassword(password, row.password_hash, row.password_salt)) return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
+    if (!row.correo_verificado_en || !correoValido(normalizarCorreo(row.correo))) return res.status(403).json({ error: 'El correo de esta cuenta debe verificarse. Contacta al administrador para recibir un enlace.' });
+    await execute('UPDATE dbo.Usuarios SET ultimo_acceso = CURRENT_TIMESTAMP WHERE id_usuario = ?', [row.id_usuario]);
+    const usuario = await cargarUsuario(row.id_usuario);
+    const token = await crearSesionAutenticacion(row.id_usuario, req, res);
+    return res.json({ token, usuario });
   }
+
+  if (!correoOtpConfigurado()) return res.status(503).json({ error: 'El acceso temporal por correo no está configurado. Solicita al administrador un enlace de activación.' });
+  if (!correoValido(normalizarCorreo(row.correo))) return res.status(401).json({ error: 'No se pudo iniciar sesión. Contacta al administrador.' });
   const correoCuenta = normalizarCorreo(row.correo);
   const pendientes = await query(
     "SELECT id, GREATEST(0, CEIL(EXTRACT(EPOCH FROM (expira_en - CURRENT_TIMESTAMP)))::int) AS segundos_expiracion, GREATEST(0, CEIL(EXTRACT(EPOCH FROM (ultimo_envio + INTERVAL '60 seconds' - CURRENT_TIMESTAMP)))::int) AS espera_reenvio_segundos FROM dbo.auth_email_challenges WHERE id_usuario = ? AND consumido_en IS NULL AND expira_en > CURRENT_TIMESTAMP ORDER BY creado_en DESC LIMIT 1",
@@ -352,7 +406,7 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
   );
   if (pendientes.length) {
     const pendiente = pendientes[0];
-    return res.json({ requiresCode: true, challengeId: pendiente.id, correoMascarado: enmascararCorreo(correoCuenta), esperaReenvioSegundos: Number(pendiente.espera_reenvio_segundos || 0), segundosExpiracion: Number(pendiente.segundos_expiracion || 0) });
+    return res.json({ requiresCode: true, cuentaPendienteActivacion: true, challengeId: pendiente.id, correoMascarado: enmascararCorreo(correoCuenta), esperaReenvioSegundos: Number(pendiente.espera_reenvio_segundos || 0), segundosExpiracion: Number(pendiente.segundos_expiracion || 0) });
   }
   const solicitudes = await query("SELECT COUNT(*)::int AS total FROM dbo.auth_email_challenges WHERE id_usuario = ? AND creado_en > CURRENT_TIMESTAMP - INTERVAL '15 minutes'", [row.id_usuario]);
   if (Number(solicitudes[0]?.total || 0) >= 5) return res.status(429).json({ error: 'Se alcanzó el límite de solicitudes. Intenta más tarde.' });
@@ -368,7 +422,58 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
     throw error;
   }
   if (!await enviarCodigoDesafio(id, correoCuenta, codigo)) return res.status(503).json({ error: 'No se pudo enviar el código. Revisa la configuración SMTP.' });
-  res.json({ requiresCode: true, challengeId: id, correoMascarado: enmascararCorreo(correoCuenta), esperaReenvioSegundos: 60, segundosExpiracion: 600 });
+  res.json({ requiresCode: true, cuentaPendienteActivacion: true, challengeId: id, correoMascarado: enmascararCorreo(correoCuenta), esperaReenvioSegundos: 60, segundosExpiracion: 600 });
+}));
+
+app.post('/api/auth/password/forgot', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!turnstileConfigurado()) return responderCaptchaNoConfigurado(res);
+  if (!await validarTurnstile(req.body?.captchaToken)) return res.status(403).json({ error: 'Completa nuevamente la verificación de seguridad.' });
+  const identificador = texto(req.body?.identificador, 254);
+  if (identificador) {
+    const rows = await query('SELECT id_usuario, credenciales_activadas_en, correo_verificado_en, activo FROM dbo.Usuarios WHERE lower(usuario) = lower(?) OR lower(correo) = lower(?) LIMIT 1', [identificador, identificador]);
+    const row = rows[0];
+    if (row?.activo) await emitirEnlaceCredencial(row.id_usuario, req, row.credenciales_activadas_en && row.correo_verificado_en ? 'RECUPERACION' : 'ACTIVACION');
+  }
+  res.json({ ok: true, mensaje: 'Si la cuenta existe y está activa, enviaremos instrucciones al correo registrado.' });
+}));
+
+app.post('/api/auth/activate', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const token = String(req.body?.token || '');
+  const password = String(req.body?.password || '');
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return res.status(400).json({ error: 'El enlace no es válido o ya venció.' });
+  if (!validarNuevaPassword(password)) return res.status(400).json({ error: 'Usa una contraseña de al menos 15 caracteres.' });
+  const { hash, salt } = hashPassword(password);
+  const rows = await query(
+    "WITH t AS (UPDATE dbo.auth_account_tokens SET consumido_en = CURRENT_TIMESTAMP WHERE token_hash = ? AND proposito = 'ACTIVACION' AND consumido_en IS NULL AND expira_en > CURRENT_TIMESTAMP RETURNING id_usuario) UPDATE dbo.Usuarios u SET password_hash = ?, password_salt = ?, correo_verificado_en = COALESCE(u.correo_verificado_en, CURRENT_TIMESTAMP), credenciales_activadas_en = CURRENT_TIMESTAMP, fecha_modificacion = CURRENT_TIMESTAMP FROM t WHERE u.id_usuario = t.id_usuario AND u.activo = TRUE RETURNING u.id_usuario",
+    [hashTokenCuenta(token), hash, salt]
+  );
+  if (!rows.length) return res.status(410).json({ error: 'El enlace venció o ya fue utilizado. Solicita uno nuevo.' });
+  const idUsuario = rows[0].id_usuario;
+  await execute("UPDATE dbo.auth_account_tokens SET consumido_en = CURRENT_TIMESTAMP WHERE id_usuario = ? AND consumido_en IS NULL", [idUsuario]);
+  await execute('UPDATE dbo.auth_email_challenges SET consumido_en = CURRENT_TIMESTAMP WHERE id_usuario = ? AND consumido_en IS NULL', [idUsuario]);
+  await execute('UPDATE dbo.auth_sessions SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP) WHERE id_usuario = ? AND revoked_at IS NULL', [idUsuario]);
+  res.json({ ok: true });
+}));
+
+app.post('/api/auth/password/reset', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const token = String(req.body?.token || '');
+  const password = String(req.body?.password || '');
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return res.status(400).json({ error: 'El enlace no es válido o ya venció.' });
+  if (!validarNuevaPassword(password)) return res.status(400).json({ error: 'Usa una contraseña de al menos 15 caracteres.' });
+  const { hash, salt } = hashPassword(password);
+  const rows = await query(
+    "WITH t AS (UPDATE dbo.auth_account_tokens SET consumido_en = CURRENT_TIMESTAMP WHERE token_hash = ? AND proposito = 'RECUPERACION' AND consumido_en IS NULL AND expira_en > CURRENT_TIMESTAMP RETURNING id_usuario) UPDATE dbo.Usuarios u SET password_hash = ?, password_salt = ?, fecha_modificacion = CURRENT_TIMESTAMP FROM t WHERE u.id_usuario = t.id_usuario AND u.activo = TRUE AND u.credenciales_activadas_en IS NOT NULL AND u.correo_verificado_en IS NOT NULL RETURNING u.id_usuario",
+    [hashTokenCuenta(token), hash, salt]
+  );
+  if (!rows.length) return res.status(410).json({ error: 'El enlace venció o ya fue utilizado. Solicita uno nuevo.' });
+  const idUsuario = rows[0].id_usuario;
+  await execute('UPDATE dbo.auth_sessions SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP) WHERE id_usuario = ? AND revoked_at IS NULL', [idUsuario]);
+  await execute("UPDATE dbo.auth_account_tokens SET consumido_en = CURRENT_TIMESTAMP WHERE id_usuario = ? AND consumido_en IS NULL", [idUsuario]);
+  await execute('UPDATE dbo.auth_email_challenges SET consumido_en = CURRENT_TIMESTAMP WHERE id_usuario = ? AND consumido_en IS NULL', [idUsuario]);
+  res.json({ ok: true });
 }));
 
 app.post('/api/auth/verify-code', asyncHandler(async (req, res) => {
@@ -467,9 +572,9 @@ app.get('/api/auth/me', asyncHandler(async (req, res) => {
 
 app.get('/api/auth/profile', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  const rows = await query('SELECT id_usuario, usuario, nombre, correo, rol, foto_perfil FROM dbo.Usuarios WHERE id_usuario = ?', [req.usuario.id_usuario]);
+  const rows = await query('SELECT id_usuario, usuario, nombre, profesion, correo, rol, foto_perfil FROM dbo.Usuarios WHERE id_usuario = ?', [req.usuario.id_usuario]);
   if (!rows.length) return res.status(404).json({ error: 'No se encontró el perfil.' });
-  res.json({ perfil: { ...req.usuario, nombre: rows[0].nombre, foto_perfil: rows[0].foto_perfil || null } });
+  res.json({ perfil: { ...req.usuario, nombre: rows[0].nombre, profesion: rows[0].profesion || '', foto_perfil: rows[0].foto_perfil || null } });
 }));
 
 function leerDimensionesJpeg(bytes) {
@@ -497,6 +602,8 @@ function leerDimensionesJpeg(bytes) {
 app.put('/api/auth/profile', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const nombre = texto(req.body?.nombre, 150);
+  const profesionIncluida = Object.prototype.hasOwnProperty.call(req.body || {}, 'profesion');
+  const profesion = texto(req.body?.profesion, 120);
   if (!nombre) return res.status(400).json({ error: 'El nombre es obligatorio.' });
 
   const fotoIncluida = Object.prototype.hasOwnProperty.call(req.body || {}, 'fotoPerfil');
@@ -516,8 +623,12 @@ app.put('/api/auth/profile', asyncHandler(async (req, res) => {
     fotoPerfil = dataUrl;
   }
 
-  if (fotoIncluida) {
+  if (fotoIncluida && profesionIncluida) {
+    await execute('UPDATE dbo.Usuarios SET nombre = ?, profesion = ?, foto_perfil = ?, fecha_modificacion = CURRENT_TIMESTAMP WHERE id_usuario = ?', [nombre, profesion, fotoPerfil, req.usuario.id_usuario]);
+  } else if (fotoIncluida) {
     await execute('UPDATE dbo.Usuarios SET nombre = ?, foto_perfil = ?, fecha_modificacion = CURRENT_TIMESTAMP WHERE id_usuario = ?', [nombre, fotoPerfil, req.usuario.id_usuario]);
+  } else if (profesionIncluida) {
+    await execute('UPDATE dbo.Usuarios SET nombre = ?, profesion = ?, fecha_modificacion = CURRENT_TIMESTAMP WHERE id_usuario = ?', [nombre, profesion, req.usuario.id_usuario]);
   } else {
     await execute('UPDATE dbo.Usuarios SET nombre = ?, fecha_modificacion = CURRENT_TIMESTAMP WHERE id_usuario = ?', [nombre, req.usuario.id_usuario]);
   }
@@ -532,8 +643,10 @@ function mapUsuarioApi(u) {
     id_usuario: u.id_usuario,
     usuario: u.usuario,
     nombre: u.nombre,
+    profesion: u.profesion || '',
     correo: u.correo || null,
     correo_verificado_en: u.correo_verificado_en || null,
+    credenciales_activadas_en: u.credenciales_activadas_en || null,
     rol: u.rol,
     activo: !!u.activo,
     estrategias: u.estrategias ? String(u.estrategias).split(',').filter(Boolean) : [],
@@ -564,7 +677,7 @@ async function contarOtrosAdmins(idExcluir) {
 
 app.get('/api/usuarios', soloAdmin, asyncHandler(async (_req, res) => {
   const rows = await query(`
-    SELECT u.id_usuario, u.usuario, u.nombre, u.correo, u.correo_verificado_en, u.rol, u.activo, u.fecha_creacion, u.ultimo_acceso,
+    SELECT u.id_usuario, u.usuario, u.nombre, u.profesion, u.correo, u.correo_verificado_en, u.credenciales_activadas_en, u.rol, u.activo, u.fecha_creacion, u.ultimo_acceso,
            (SELECT string_agg(ue.codigo_estrategia, ',' ORDER BY ue.codigo_estrategia)
               FROM dbo.UsuarioEstrategias ue WHERE ue.id_usuario = u.id_usuario) AS estrategias
     FROM dbo.Usuarios u
@@ -575,6 +688,7 @@ app.get('/api/usuarios', soloAdmin, asyncHandler(async (_req, res) => {
 app.post('/api/usuarios', soloAdmin, asyncHandler(async (req, res) => {
   const usuario = texto(req.body?.usuario, 60);
   const nombre = texto(req.body?.nombre, 150);
+  const profesion = texto(req.body?.profesion, 120);
   const correo = normalizarCorreo(req.body?.correo);
   const rol = String(req.body?.rol || ROLES.COORDINADOR).toUpperCase();
 
@@ -601,10 +715,10 @@ app.post('/api/usuarios', soloAdmin, asyncHandler(async (req, res) => {
   await execute('BEGIN TRANSACTION');
   try {
     const rows = await query(
-      `INSERT INTO dbo.Usuarios (usuario, nombre, correo, password_hash, password_salt, rol, activo)
+      `INSERT INTO dbo.Usuarios (usuario, nombre, profesion, correo, password_hash, password_salt, rol, activo)
        OUTPUT INSERTED.id_usuario
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [usuario, nombre, correo, hash, salt, rol, req.body?.activo === false ? 0 : 1]
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [usuario, nombre, profesion, correo, hash, salt, rol, req.body?.activo === false ? 0 : 1]
     );
     const id = rows[0].id_usuario;
     for (const codigo of estrategias) {
@@ -614,11 +728,24 @@ app.post('/api/usuarios', soloAdmin, asyncHandler(async (req, res) => {
       );
     }
     await execute('COMMIT');
-    res.status(201).json({ ok: true, usuario: await cargarUsuario(id) });
+    const invitationSent = req.body?.activo === false ? false : (await emitirEnlaceCredencial(id, req, 'ACTIVACION')).sent;
+    res.status(201).json({ ok: true, invitationSent, usuario: await cargarUsuario(id) });
   } catch (err) {
     try { await execute('ROLLBACK'); } catch { /* ignore */ }
     throw err;
   }
+}));
+
+app.post('/api/usuarios/:id/enviar-enlace', soloAdmin, asyncHandler(async (req, res) => {
+  const id = num(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Id inválido' });
+  const rows = await query('SELECT id_usuario, credenciales_activadas_en, correo_verificado_en, activo FROM dbo.Usuarios WHERE id_usuario = ? LIMIT 1', [id]);
+  if (!rows.length) return res.status(404).json({ error: 'Usuario no encontrado' });
+  if (!rows[0].activo) return res.status(400).json({ error: 'Activa el usuario antes de enviar el enlace.' });
+  const proposito = rows[0].credenciales_activadas_en && rows[0].correo_verificado_en ? 'RECUPERACION' : 'ACTIVACION';
+  const resultado = await emitirEnlaceCredencial(id, req, proposito);
+  if (!resultado.sent) return res.status(503).json({ error: 'No se pudo enviar el enlace. Verifica correo y configuración, o espera unos minutos si alcanzaste el límite de envíos.' });
+  res.json({ ok: true, proposito });
 }));
 
 app.put('/api/usuarios/:id', soloAdmin, asyncHandler(async (req, res) => {
@@ -626,13 +753,14 @@ app.put('/api/usuarios/:id', soloAdmin, asyncHandler(async (req, res) => {
   if (!id) return res.status(400).json({ error: 'Id inválido' });
 
   const actual = await query(
-    'SELECT id_usuario, usuario, nombre, correo, correo_verificado_en, rol, activo FROM dbo.Usuarios WHERE id_usuario = ?',
+    'SELECT id_usuario, usuario, nombre, profesion, correo, correo_verificado_en, rol, activo FROM dbo.Usuarios WHERE id_usuario = ?',
     [id]
   );
   if (!actual.length) return res.status(404).json({ error: 'Usuario no encontrado' });
 
   const usuario = texto(req.body?.usuario, 60) || actual[0].usuario;
   const nombre = texto(req.body?.nombre, 150);
+  const profesion = Object.prototype.hasOwnProperty.call(req.body || {}, 'profesion') ? texto(req.body?.profesion, 120) : (actual[0].profesion || '');
   const correoSolicitado = Object.prototype.hasOwnProperty.call(req.body || {}, 'correo') ? normalizarCorreo(req.body.correo) : null;
   const correo = correoSolicitado || normalizarCorreo(actual[0].correo);
   const correoCambio = correo !== normalizarCorreo(actual[0].correo);
@@ -659,7 +787,7 @@ app.put('/api/usuarios/:id', soloAdmin, asyncHandler(async (req, res) => {
     return res.status(400).json({ error: 'No puedes quitarte el rol ADMIN ni desactivar tu propio usuario' });
   }
   if (actual[0].rol === ROLES.ADMIN && (rol !== ROLES.ADMIN || !activo)) {
-    if (await contarOtrosAdmins(id) === 0) {
+    if (Number(await contarOtrosAdmins(id)) === 0) {
       return res.status(400).json({ error: 'Debe existir al menos un administrador activo' });
     }
   }
@@ -672,11 +800,15 @@ app.put('/api/usuarios/:id', soloAdmin, asyncHandler(async (req, res) => {
   await execute('BEGIN TRANSACTION');
   try {
     await execute(
-      "UPDATE dbo.Usuarios SET usuario = ?, nombre = ?, correo = ?, rol = ?, activo = ?, correo_verificado_en = CASE WHEN lower(COALESCE(correo, '')) <> lower(COALESCE(?, '')) THEN NULL ELSE correo_verificado_en END, fecha_modificacion = CURRENT_TIMESTAMP WHERE id_usuario = ?",
-      [usuario, nombre, correo, rol, activo, correo, id]
+      "UPDATE dbo.Usuarios SET usuario = ?, nombre = ?, profesion = ?, correo = ?, rol = ?, activo = ?, correo_verificado_en = CASE WHEN lower(COALESCE(correo, '')) <> lower(COALESCE(?, '')) THEN NULL ELSE correo_verificado_en END, credenciales_activadas_en = CASE WHEN lower(COALESCE(correo, '')) <> lower(COALESCE(?, '')) THEN NULL ELSE credenciales_activadas_en END, fecha_modificacion = CURRENT_TIMESTAMP WHERE id_usuario = ?",
+      [usuario, nombre, profesion, correo, rol, activo, correo, correo, id]
     );
 
-    if (correoCambio) await execute('UPDATE dbo.auth_email_challenges SET consumido_en = CURRENT_TIMESTAMP WHERE id_usuario = ? AND consumido_en IS NULL', [id]);
+    if (correoCambio) {
+      await execute('UPDATE dbo.auth_email_challenges SET consumido_en = CURRENT_TIMESTAMP WHERE id_usuario = ? AND consumido_en IS NULL', [id]);
+      await execute('UPDATE dbo.auth_account_tokens SET consumido_en = CURRENT_TIMESTAMP WHERE id_usuario = ? AND consumido_en IS NULL', [id]);
+      await execute('UPDATE dbo.auth_sessions SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP) WHERE id_usuario = ? AND revoked_at IS NULL', [id]);
+    }
     await execute('DELETE FROM dbo.UsuarioEstrategias WHERE id_usuario = ?', [id]);
     for (const codigo of estrategias) {
       await execute(
@@ -690,6 +822,26 @@ app.put('/api/usuarios/:id', soloAdmin, asyncHandler(async (req, res) => {
     try { await execute('ROLLBACK'); } catch { /* ignore */ }
     throw err;
   }
+}));
+
+app.delete('/api/usuarios/:id', soloAdmin, asyncHandler(async (req, res) => {
+  const id = num(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Id inválido' });
+
+  const rows = await query('SELECT id_usuario, usuario, rol, activo FROM dbo.Usuarios WHERE id_usuario = ?', [id]);
+  if (!rows.length) return res.status(404).json({ error: 'Usuario no encontrado' });
+  const usuario = rows[0];
+
+  if (id === req.usuario.id_usuario) {
+    return res.status(400).json({ error: 'No puedes eliminar tu propia cuenta' });
+  }
+  if (usuario.rol === ROLES.ADMIN && usuario.activo && Number(await contarOtrosAdmins(id)) === 0) {
+    return res.status(400).json({ error: 'Debe existir al menos un administrador activo' });
+  }
+
+  const result = await execute('DELETE FROM dbo.Usuarios WHERE id_usuario = ?', [id]);
+  if (result?.rowCount === 0) return res.status(404).json({ error: 'Usuario no encontrado' });
+  res.json({ ok: true, id_usuario: id, usuario: usuario.usuario, affected: result?.rowCount ?? null });
 }));
 
 /* Catalogos -------------------------------------------------------------------------------- */

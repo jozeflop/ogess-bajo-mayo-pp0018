@@ -11,7 +11,8 @@
     "import:indicadores": "node scripts/import-indicadores-script.js",
     "schema:postgres": "node scripts/apply-postgres-schema.js",
     "schema:auth-otp": "node scripts/apply-auth-email-otp-migration.js",
-    "schema:profile-photo": "node scripts/apply-user-profile-photo-migration.js"
+    "schema:profile-photo": "node scripts/apply-user-profile-photo-migration.js",
+    "schema:profession": "node scripts/apply-user-profession-migration.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

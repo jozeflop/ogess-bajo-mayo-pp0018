@@ -15,6 +15,7 @@ import {
   Edit2,
   Trash2,
   X,
+  EyeOff,
   Save,
   Search,
   Download,
@@ -403,13 +404,15 @@ export default function App() {
     return () => { activo = false; };
   }, []);
 
-  const iniciarSesion = async (identificador: string, captchaToken: string) => {
-    return apiSend('/auth/login', 'POST', { identificador, captchaToken });
+  const iniciarSesion = async (identificador: string, password: string, captchaToken: string) => {
+    return apiSend('/auth/login', 'POST', { identificador, password, captchaToken });
   };
 
   const completarInicioSesion = (data: any) => {
     guardarSesion(data.token);
     setUsuario(data.usuario);
+    setPerfilAbierto(false);
+    setMenuPerfilAbierto(false);
     setError(null);
   };
 
@@ -1285,8 +1288,19 @@ const LOGIN_SLIDES = [
 
 function LoginScreen({ onLogin, onAuthenticated }: any) {
   const [identificador, setIdentificador] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordConfirmacion, setPasswordConfirmacion] = useState('');
+  const [mostrarPasswordLogin, setMostrarPasswordLogin] = useState(false);
+  const [mostrarPasswordNueva, setMostrarPasswordNueva] = useState(false);
+  const [mostrarPasswordConfirmacion, setMostrarPasswordConfirmacion] = useState(false);
+  const [modo, setModo] = useState<'login' | 'forgot' | 'set-password'>(() => /^#(?:activar|restablecer)=[A-Za-z0-9_-]{43}$/.test(window.location.hash) ? 'set-password' : 'login');
+  const [enlaceCuenta, setEnlaceCuenta] = useState(() => {
+    const match = window.location.hash.match(/^#(activar|restablecer)=([A-Za-z0-9_-]{43})$/);
+    return match ? { tipo: match[1], token: match[2] } : null;
+  });
+  const [aviso, setAviso] = useState('');
   const [codigo, setCodigo] = useState('');
-  const [desafio, setDesafio] = useState<any>(() => leerDesafioOtpPendiente());
+  const [desafio, setDesafio] = useState<any>(() => /^#(?:activar|restablecer)=[A-Za-z0-9_-]{43}$/.test(window.location.hash) ? null : leerDesafioOtpPendiente());
   const [espera, setEspera] = useState(() => segundosParaReenviar(desafio));
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1301,6 +1315,9 @@ function LoginScreen({ onLogin, onAuthenticated }: any) {
   const [slideIndex, setSlideIndex] = useState(0);
   const IconosPlaneta = [Activity, Network, HeartPulse];
   const slide = LOGIN_SLIDES[slideIndex];
+  const passwordGrupos = [/[a-z]/.test(password), /[A-Z]/.test(password), /\d/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
+  const passwordNivel = !password ? 0 : password.length < 15 ? 1 : password.length >= 18 && passwordGrupos === 4 ? 4 : passwordGrupos >= 3 ? 3 : 2;
+  const passwordNivelLabel = ['', 'Débil', 'Regular', 'Buena', 'Fuerte'][passwordNivel];
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setInterval(() => setSlideIndex((actual) => (actual + 1) % LOGIN_SLIDES.length), 3000);
@@ -1313,7 +1330,13 @@ function LoginScreen({ onLogin, onAuthenticated }: any) {
     return () => window.removeEventListener('keydown', cerrarConEscape);
   }, [documentoLegal]);
   const reintentarCaptcha = () => setCaptchaIntento((intento) => intento + 1);
-  const mostrarCaptcha = !desafio || espera === 0;
+  const mostrarCaptcha = modo === 'forgot' || (modo === 'login' && (!desafio || espera === 0));
+
+  useEffect(() => {
+    if (!enlaceCuenta) return;
+    borrarDesafioOtpPendiente();
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }, []);
 
   useEffect(() => {
     if (!mostrarCaptcha) {
@@ -1422,7 +1445,7 @@ function LoginScreen({ onLogin, onAuthenticated }: any) {
     if (widgetIdRef.current && api) { try { api.reset(widgetIdRef.current); } catch { /* widget se desmonta */ } }
   };
 
-  const solicitarCodigo = async (e: any) => {
+  const iniciarConCredenciales = async (e: any) => {
     e.preventDefault();
     if (cargando || !aceptoPoliticas || !captchaToken) {
       if (!aceptoPoliticas) setError('Acepta los términos y condiciones y la política de privacidad para continuar.');
@@ -1430,13 +1453,57 @@ function LoginScreen({ onLogin, onAuthenticated }: any) {
     }
     setCargando(true); setError(null);
     try {
-      const data = await onLogin(identificador.trim(), captchaToken);
-      if (!data.requiresCode || !data.challengeId) throw new Error('No se pudo iniciar la verificación por correo.');
+      const data = await onLogin(identificador.trim(), password, captchaToken);
+      if (data.token) {
+        borrarDesafioOtpPendiente();
+        await onAuthenticated(data);
+        return;
+      }
+      if (!data.requiresCode || !data.challengeId) throw new Error('No se pudo iniciar sesión.');
       const ahora = Date.now();
       const nuevoDesafio = { ...data, expiraEn: ahora + Number(data.segundosExpiracion || OTP_CHALLENGE_TTL_MS / 1000) * 1000, reenviarEn: ahora + Number(data.esperaReenvioSegundos ?? 60) * 1000 };
       guardarDesafioOtpPendiente(nuevoDesafio); setDesafio(nuevoDesafio); setEspera(segundosParaReenviar(nuevoDesafio)); setCodigo('');
+      setAviso(data.cuentaPendienteActivacion ? 'Acceso temporal: usa “Activar o recuperar tu acceso” para crear tu contraseña.' : '');
     } catch (err) { setError(msg(err)); }
     finally { setCargando(false); resetearCaptcha(); }
+  };
+
+  const solicitarRecuperacion = async (e: any) => {
+    e.preventDefault();
+    if (cargando || !captchaToken) return;
+    setCargando(true); setError(null); setAviso('');
+    try {
+      const data = await apiSend('/auth/password/forgot', 'POST', { identificador: identificador.trim(), captchaToken });
+      setAviso(data.mensaje || 'Si la cuenta existe y está activa, enviaremos instrucciones al correo registrado.');
+    } catch (err) { setError(msg(err)); }
+    finally { setCargando(false); resetearCaptcha(); }
+  };
+
+  const establecerPassword = async (e: any) => {
+    e.preventDefault();
+    if (cargando || !enlaceCuenta) return;
+    if (password !== passwordConfirmacion) { setError('Las contraseñas no coinciden.'); return; }
+    if (password.length < 15) { setError('Usa una contraseña de al menos 15 caracteres.'); return; }
+    setCargando(true); setError(null); setAviso('');
+    try {
+      const ruta = enlaceCuenta.tipo === 'activar' ? '/auth/activate' : '/auth/password/reset';
+      await apiSend(ruta, 'POST', { token: enlaceCuenta.token, password });
+      const cuentaActivada = enlaceCuenta.tipo === 'activar';
+      setEnlaceCuenta(null); setModo('login'); setPassword(''); setPasswordConfirmacion(''); setAviso('');
+      setMostrarPasswordNueva(false); setMostrarPasswordConfirmacion(false);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      void Swal.fire({
+        toast: true,
+        position: 'top-start',
+        icon: 'success',
+        title: cuentaActivada ? 'Cuenta activada' : 'Contraseña restablecida',
+        text: cuentaActivada ? 'Ya puedes iniciar sesión con tu usuario y contraseña.' : 'Ya puedes iniciar sesión con tu nueva contraseña.',
+        showConfirmButton: false,
+        timer: 5000,
+        timerProgressBar: true
+      });
+    } catch (err) { setError(msg(err)); }
+    finally { setCargando(false); }
   };
 
   const verificarCodigo = async (e: any) => {
@@ -1469,6 +1536,9 @@ function LoginScreen({ onLogin, onAuthenticated }: any) {
 
   const digitos = Array.from({ length: 8 }, (_, i) => codigo[i] || '');
   const volverAlCorreo = () => { borrarDesafioOtpPendiente(); setDesafio(null); setCodigo(''); setError(null); };
+  const enviarFormulario = desafio ? verificarCodigo : modo === 'forgot' ? solicitarRecuperacion : modo === 'set-password' ? establecerPassword : iniciarConCredenciales;
+  const requiereCaptcha = modo === 'login' || modo === 'forgot';
+  const captchaNecesarioParaEnviar = modo === 'forgot' || (modo === 'login' && !desafio);
 
   return (
     <main className="auth-page">
@@ -1519,21 +1589,56 @@ function LoginScreen({ onLogin, onAuthenticated }: any) {
 
         <div className="auth-form-panel">
           <div className="auth-form-wrap">
-            <form onSubmit={desafio ? verificarCodigo : solicitarCodigo} aria-labelledby="auth-title" aria-busy={cargando}>
+            <form onSubmit={enviarFormulario} aria-labelledby="auth-title" aria-busy={cargando}>
               <header className="auth-heading">
                 <div className="auth-title-row">
-                  {desafio && <button type="button" disabled={cargando} onClick={volverAlCorreo} aria-label="Volver al correo" title="Volver" className="auth-back"><ChevronLeft size={22} /></button>}
-                  <h2 id="auth-title">{desafio ? 'Revisa tu correo' : 'Iniciar sesión'}</h2>
+                  {(desafio || modo !== 'login') && <button type="button" disabled={cargando} onClick={() => { if (desafio) volverAlCorreo(); else { setModo('login'); setError(null); setAviso(''); if (enlaceCuenta) { setEnlaceCuenta(null); window.history.replaceState(null, '', window.location.pathname + window.location.search); } } }} aria-label="Volver al inicio de sesión" title="Volver" className="auth-back"><ChevronLeft size={22} /></button>}
+                  <h2 id="auth-title">{desafio ? 'Revisa tu correo' : modo === 'forgot' ? 'Activa o recupera tu acceso' : modo === 'set-password' ? (enlaceCuenta?.tipo === 'activar' ? 'Activa tu cuenta' : 'Crea una nueva contraseña') : 'Iniciar sesión'}</h2>
                 </div>
-                <p>{desafio ? desafio.correoMascarado : 'Ingresa tu correo'}</p>
+                <p>{desafio ? desafio.correoMascarado : modo === 'forgot' ? 'Ingresa tu usuario o correo registrado' : modo === 'set-password' ? 'Usa al menos 15 caracteres' : 'Ingresa tus credenciales institucionales'}</p>
               </header>
 
               {error && <div role="alert" id="auth-error" className="auth-error"><AlertCircle size={18} /><span>{error}</span></div>}
+              {aviso && <div role="status" className="auth-success">{aviso}</div>}
 
-              {!desafio ? <div className="auth-field">
-                <label htmlFor="login-correo">Correo electrónico</label>
-                <div className="auth-input-wrap"><Mail size={19} strokeWidth={1.7} aria-hidden="true" /><input id="login-correo" autoFocus type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={identificador} onChange={(e) => setIdentificador(e.target.value)} disabled={cargando} required maxLength={254} aria-describedby={error ? 'auth-error' : undefined} placeholder="nombre@correo.com" /></div>
-              </div> : <div className="auth-field">
+              {!desafio && modo === 'login' && <>
+                <div className="auth-field">
+                  <label htmlFor="login-usuario">Usuario</label>
+                  <div className="auth-input-wrap"><UserIcon size={19} strokeWidth={1.7} aria-hidden="true" /><input id="login-usuario" autoFocus type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} value={identificador} onChange={(e) => setIdentificador(e.target.value)} disabled={cargando} required maxLength={60} aria-describedby={error ? 'auth-error' : undefined} placeholder="Ingresa tu usuario" /></div>
+                </div>
+                <div className="auth-field">
+                  <label htmlFor="login-password">Contraseña</label>
+                  <div className="auth-input-wrap"><Lock size={19} strokeWidth={1.7} aria-hidden="true" /><input id="login-password" type={mostrarPasswordLogin ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} disabled={cargando} maxLength={1024} aria-describedby={error ? 'auth-error' : undefined} placeholder="Ingresa tu contraseña" /><button className="auth-password-toggle" type="button" onClick={() => setMostrarPasswordLogin((visible) => !visible)} aria-label={mostrarPasswordLogin ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={mostrarPasswordLogin}>{mostrarPasswordLogin ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+                </div>
+                <div className="auth-resend"><button type="button" onClick={() => { setModo('forgot'); setError(null); setAviso(''); }} disabled={cargando}>¿Olvidaste tu contraseña o no activaste tu cuenta?</button></div>
+              </>}
+
+              {!desafio && modo === 'forgot' && <div className="auth-field">
+                <label htmlFor="login-recuperar">Usuario o correo electrónico</label>
+                <div className="auth-input-wrap"><Mail size={19} strokeWidth={1.7} aria-hidden="true" /><input id="login-recuperar" autoFocus type="text" autoComplete="username" value={identificador} onChange={(e) => setIdentificador(e.target.value)} disabled={cargando} required maxLength={254} aria-describedby={error ? 'auth-error' : undefined} placeholder="Usuario o correo registrado" /></div>
+              </div>}
+
+              {!desafio && modo === 'set-password' && <>
+                <div className="auth-field auth-password-field">
+                  <label htmlFor="password-nueva">Nueva contraseña</label>
+                  <div className="auth-input-wrap"><Lock size={19} strokeWidth={1.7} aria-hidden="true" /><input id="password-nueva" autoFocus type={mostrarPasswordNueva ? 'text' : 'password'} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} disabled={cargando} required minLength={15} maxLength={1024} aria-describedby="password-strength-status" placeholder="Mínimo 15 caracteres" /><button className="auth-password-toggle" type="button" onClick={() => setMostrarPasswordNueva((visible) => !visible)} aria-label={mostrarPasswordNueva ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'} aria-pressed={mostrarPasswordNueva}>{mostrarPasswordNueva ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+                  <div className={'password-strength' + (password ? ' is-active' : '')} data-level={passwordNivel}>
+                    <div className="password-strength-bars" role="meter" aria-label="Nivel de seguridad de la contraseña" aria-valuemin={0} aria-valuemax={4} aria-valuenow={passwordNivel} aria-valuetext={passwordNivelLabel || 'Sin evaluar'}>
+                      {[1, 2, 3, 4].map((nivel) => <span key={nivel} className={passwordNivel >= nivel ? 'is-filled' : ''} />)}
+                    </div>
+                    <div className="password-strength-meta" id="password-strength-status" aria-live="polite">
+                      <span className="password-strength-label">{password ? `Seguridad: ${passwordNivelLabel}` : 'Usa al menos 15 caracteres'}</span>
+                      <span className={password.length >= 15 ? 'password-length is-complete' : 'password-length'}>{password.length}/15{password.length >= 15 ? <CheckCircle2 size={15} aria-label="Mínimo de 15 caracteres cumplido" /> : ` · ${15 - password.length === 1 ? 'Falta 1 carácter' : `Faltan ${15 - password.length} caracteres`}`}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="auth-field auth-password-field">
+                  <label htmlFor="password-confirmar">Confirma tu contraseña</label>
+                  <div className="auth-input-wrap"><Lock size={19} strokeWidth={1.7} aria-hidden="true" /><input id="password-confirmar" type={mostrarPasswordConfirmacion ? 'text' : 'password'} autoComplete="new-password" value={passwordConfirmacion} onChange={(e) => setPasswordConfirmacion(e.target.value)} disabled={cargando} required minLength={15} maxLength={1024} aria-describedby={error ? 'auth-error' : undefined} placeholder="Repite la contraseña" /><button className="auth-password-toggle" type="button" onClick={() => setMostrarPasswordConfirmacion((visible) => !visible)} aria-label={mostrarPasswordConfirmacion ? 'Ocultar confirmación de contraseña' : 'Mostrar confirmación de contraseña'} aria-pressed={mostrarPasswordConfirmacion}>{mostrarPasswordConfirmacion ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+                </div>
+              </>}
+
+              {desafio && <div className="auth-field">
                 <label htmlFor="login-codigo">Código de acceso</label>
                 <div className={'auth-code-wrap' + (error ? ' auth-code-error' : '')}>
                   <div aria-hidden="true" className="auth-code-slots">{digitos.map((digito, i) => <div key={i} className={'auth-code-slot' + (i === Math.min(codigo.length, 7) ? ' auth-code-current' : '')}>{digito || <span />}</div>)}</div>
@@ -1541,23 +1646,24 @@ function LoginScreen({ onLogin, onAuthenticated }: any) {
                 </div>
               </div>}
 
-              {mostrarCaptcha && <div className="auth-captcha">
+              {mostrarCaptcha && requiereCaptcha && <div className="auth-captcha">
                 <div ref={captchaRef} className={'auth-captcha-widget' + (captchaEstado === 'error' ? ' is-hidden' : '')} />
                 {captchaEstado === 'loading' && <div className="auth-captcha-state" role="status"><Loader2 size={16} className="animate-spin" aria-hidden="true" /><span>Cargando verificación segura…</span></div>}
                 {captchaEstado === 'error' && <div className="auth-captcha-state is-error" role="alert"><span>{captchaMensaje}</span><button type="button" onClick={reintentarCaptcha}>Reintentar</button></div>}
               </div>}
 
-              <div className="auth-consent">
+              {modo === 'login' && <div className="auth-consent">
                 <input id="auth-consent" type="checkbox" required checked={aceptoPoliticas} onChange={(event) => setAceptoPoliticas(event.target.checked)} aria-label="Acepto los términos y condiciones y la política de privacidad" aria-describedby="auth-consent-copy" />
                 <p id="auth-consent-copy">Acepto los <button type="button" className="auth-policy-link" onClick={() => setDocumentoLegal('terminos')}>Términos y condiciones</button> y la <button type="button" className="auth-policy-link" onClick={() => setDocumentoLegal('privacidad')}>Política de privacidad</button>.</p>
-              </div>
+              </div>}
 
-              <button type="submit" disabled={cargando || !aceptoPoliticas || (!desafio && (captchaEstado !== 'ready' || !captchaToken)) || (Boolean(desafio) && codigo.length !== 8)} className="auth-submit">
-                {cargando ? <Loader2 size={19} className="animate-spin" /> : desafio ? <ShieldCheck size={19} /> : <Mail size={19} />}
-                <span>{cargando ? (desafio ? 'Verificando…' : 'Enviando…') : desafio ? 'Confirmar y entrar' : 'Enviar código'}</span>
+              <button type="submit" disabled={cargando || (modo === 'login' && !aceptoPoliticas) || (captchaNecesarioParaEnviar && (captchaEstado !== 'ready' || !captchaToken)) || (Boolean(desafio) && codigo.length !== 8) || (modo === 'set-password' && (!enlaceCuenta || password.length < 15 || password !== passwordConfirmacion))} className="auth-submit">
+                {cargando ? <Loader2 size={19} className="animate-spin" /> : desafio || modo === 'set-password' ? <ShieldCheck size={19} /> : modo === 'forgot' ? <Mail size={19} /> : <Lock size={19} />}
+                <span>{cargando ? 'Procesando…' : desafio ? 'Confirmar y entrar' : modo === 'set-password' ? 'Guardar contraseña' : modo === 'forgot' ? 'Enviar instrucciones' : 'Iniciar sesión'}</span>
                 {!cargando && <ChevronRight size={18} className="auth-submit-arrow" />}
               </button>
 
+              {modo === 'forgot' && <div className="auth-resend"><button type="button" onClick={() => { setModo('login'); setError(null); setAviso(''); }} disabled={cargando}>Volver al inicio de sesión</button></div>}
               {desafio && <div className="auth-resend"><button type="button" onClick={reenviarCodigo} disabled={cargando || espera > 0 || !captchaToken || !aceptoPoliticas}>{espera > 0 ? 'Reenviar en ' + String(Math.floor(espera / 60)).padStart(2, '0') + ':' + String(espera % 60).padStart(2, '0') : 'Reenviar código'}</button></div>}
             </form>
           </div>
@@ -1571,10 +1677,10 @@ function LoginScreen({ onLogin, onAuthenticated }: any) {
           <h2 id="auth-legal-title">{documentoLegal === 'terminos' ? 'Términos y condiciones' : 'Política de privacidad'}</h2>
           {documentoLegal === 'terminos' ? <div className="auth-legal-copy">
             <p>El acceso está destinado al personal autorizado para las funciones de supervisión PP0018.</p>
-            <p>El código enviado a tu correo es temporal y personal. No lo compartas ni utilices credenciales de otra persona.</p>
+            <p>Tu usuario y contraseña son personales. No los compartas ni utilices credenciales de otra persona.</p>
             <p>Usa la plataforma únicamente para las actividades institucionales que te han sido asignadas y cierra sesión al terminar.</p>
           </div> : <div className="auth-legal-copy">
-            <p>El correo institucional se utiliza para solicitar y completar el inicio de sesión mediante un código temporal.</p>
+            <p>El correo registrado se utiliza para activar la cuenta y recuperar la contraseña.</p>
             <p>La verificación de seguridad de Cloudflare Turnstile ayuda a proteger este acceso frente a solicitudes automatizadas.</p>
             <p>Esta pantalla de acceso no solicita información clínica ni datos de pacientes.</p>
           </div>}
@@ -1688,7 +1794,7 @@ function PerfilTab({ usuarioActual, onBack, onSaved }: any) {
     setGuardando(true);
     setError('');
     try {
-      const body: any = { nombre: perfil.nombre.trim() };
+      const body: any = { nombre: perfil.nombre.trim(), profesion: String(perfil.profesion || '').trim() };
       if (fotoModificada) body.fotoPerfil = foto;
       const data = await apiSend('/auth/profile', 'PUT', body);
       setPerfil(data.perfil);
@@ -1733,7 +1839,7 @@ function PerfilTab({ usuarioActual, onBack, onSaved }: any) {
       <div className="mx-auto max-w-3xl">
         <div className="mb-4 flex items-center gap-3">
           <button type="button" onClick={onBack} aria-label="Volver al sistema" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"><ChevronLeft size={19} /></button>
-          <div><h1 className="text-lg font-bold text-slate-900">Mi perfil</h1><p className="text-xs text-slate-500">Actualiza tu nombre y foto personal.</p></div>
+          <div><h1 className="text-lg font-bold text-slate-900">Mi perfil</h1><p className="text-xs text-slate-500">Actualiza tu información personal.</p></div>
         </div>
 
         {error && <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>}
@@ -1757,6 +1863,9 @@ function PerfilTab({ usuarioActual, onBack, onSaved }: any) {
             </div>
             <label className="mt-6 block max-w-xl text-xs font-semibold text-slate-600">Nombre completo
               <input value={perfil?.nombre || ''} onChange={(event) => setPerfil((actual: any) => ({ ...actual, nombre: event.target.value }))} maxLength={150} required disabled={cargando || guardando} className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 disabled:bg-slate-50" />
+            </label>
+            <label className="mt-4 block max-w-xl text-xs font-semibold text-slate-600">Profesión
+              <input value={perfil?.profesion || ''} onChange={(event) => setPerfil((actual: any) => ({ ...actual, profesion: event.target.value }))} maxLength={120} disabled={cargando || guardando} className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal text-slate-800 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 disabled:bg-slate-50" placeholder="Ej. Enfermero/a, médico/a, obstetra" />
             </label>
           </section>
 
@@ -1802,19 +1911,36 @@ function UsuariosTab({ estrategias, usuarioActual, modal, setModal, refreshKey, 
   const guardar = async (form: any) => {
     const editando = Boolean(form.id_usuario);
     try {
-      if (editando) await apiSend('/usuarios/' + form.id_usuario, 'PUT', form);
-      else await apiSend('/usuarios', 'POST', form);
+      const resultado = editando
+        ? await apiSend('/usuarios/' + form.id_usuario, 'PUT', form)
+        : await apiSend('/usuarios', 'POST', form);
       setModal(null);
       await cargar();
       await Swal.fire({
         title: editando ? 'Usuario actualizado' : 'Usuario creado',
-        text: editando ? 'Se guardaron los cambios de ' + form.usuario + '.' : 'Se agregó a ' + form.usuario + ' al sistema.',
-        icon: 'success',
+        text: editando
+          ? 'Se guardaron los cambios de ' + form.usuario + '.'
+          : resultado.invitationSent
+            ? 'Se agregó a ' + form.usuario + ' y se envió el enlace para activar su cuenta.'
+            : !form.activo
+              ? 'Se agregó a ' + form.usuario + ' como inactivo. Al activarlo, podrás enviarle el enlace desde Acciones.'
+              : 'Se agregó a ' + form.usuario + '. No se envió el enlace; verifica correo y APP_BASE_URL o espera unos minutos, luego reenvíalo desde Acciones.',
+        icon: !editando && !resultado.invitationSent ? 'warning' : 'success',
         confirmButtonText: 'Listo',
         confirmButtonColor: '#0f9488'
       });
     } catch (e) {
       throw e;
+    }
+  };
+
+  const enviarEnlace = async (u: any) => {
+    try {
+      const resultado = await apiSend('/usuarios/' + u.id_usuario + '/enviar-enlace', 'POST', {});
+      const accion = resultado.proposito === 'ACTIVACION' ? 'activación de cuenta' : 'recuperación de contraseña';
+      await Swal.fire({ title: 'Enlace enviado', text: 'Se envió al correo registrado el enlace de ' + accion + '.', icon: 'success', confirmButtonText: 'Listo', confirmButtonColor: '#0f9488' });
+    } catch (e) {
+      await Swal.fire({ title: 'No se pudo enviar el enlace', text: msg(e), icon: 'error', confirmButtonText: 'Entendido', confirmButtonColor: '#0f9488' });
     }
   };
 
@@ -1850,6 +1976,34 @@ function UsuariosTab({ estrategias, usuarioActual, modal, setModal, refreshKey, 
     }
   };
 
+  const eliminarUsuario = async (u: any) => {
+    const decision = await Swal.fire({
+      title: '¿Eliminar usuario permanentemente?',
+      text: `Se eliminará la cuenta ${u.usuario}. Si solo quieres impedir su acceso, cancela y usa la opción de desactivar.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Conservar usuario',
+      reverseButtons: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#64748b'
+    });
+    if (!decision.isConfirmed) return;
+    try {
+      await apiSend('/usuarios/' + u.id_usuario, 'DELETE');
+      await cargar();
+      await Swal.fire({
+        title: 'Usuario eliminado',
+        text: `La cuenta ${u.usuario} fue eliminada.`,
+        icon: 'success',
+        confirmButtonText: 'Listo',
+        confirmButtonColor: '#0f9488'
+      });
+    } catch (e) {
+      await Swal.fire({ title: 'No se pudo eliminar el usuario', text: msg(e), icon: 'error', confirmButtonText: 'Entendido', confirmButtonColor: '#0f9488' });
+    }
+  };
+
   return (
     <div className="flex flex-col h-full bg-slate-50">
       <div className="flex-1 overflow-auto p-4 sm:p-6">
@@ -1862,7 +2016,7 @@ function UsuariosTab({ estrategias, usuarioActual, modal, setModal, refreshKey, 
             <RefreshCw size={16} /> Actualizar
           </button>
           <button
-            onClick={() => setModal({ usuario: '', nombre: '', correo: '', rol: 'COORDINADOR', activo: true, estrategias: [] })}
+            onClick={() => setModal({ usuario: '', nombre: '', profesion: '', correo: '', rol: 'COORDINADOR', activo: true, estrategias: [] })}
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-teal-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
           >
             <Plus size={16} /> Nuevo usuario
@@ -1919,6 +2073,9 @@ function UsuariosTab({ estrategias, usuarioActual, modal, setModal, refreshKey, 
                       <span className={`w-1.5 h-1.5 rounded-full ${u.activo ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
                       {u.activo ? 'ACTIVO' : 'INACTIVO'}
                     </span>
+                    <span className={`mt-1 block text-[10px] font-semibold ${u.credenciales_activadas_en ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      {u.credenciales_activadas_en ? 'Acceso configurado' : 'Pendiente de activación'}
+                    </span>
                   </td>
                   <td className="py-3 px-4 text-xs text-slate-500">
                     {u.ultimo_acceso ? new Date(u.ultimo_acceso).toLocaleString('es-PE') : '—'}
@@ -1928,6 +2085,9 @@ function UsuariosTab({ estrategias, usuarioActual, modal, setModal, refreshKey, 
                       <button onClick={() => setModal({ ...u })} className="p-1.5 text-teal-600 hover:bg-teal-100 rounded-md transition-colors" title="Editar">
                         <Edit2 size={16} />
                       </button>
+                      <button onClick={() => enviarEnlace(u)} disabled={!u.activo || !u.correo} className="p-1.5 text-sky-700 hover:bg-sky-100 rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed" title={u.credenciales_activadas_en && u.correo_verificado_en ? 'Enviar enlace de recuperación' : 'Enviar enlace de activación'}>
+                        <Mail size={16} />
+                      </button>
                       <button
                         onClick={() => alternarActivo(u)}
                         disabled={u.id_usuario === usuarioActual?.id_usuario}
@@ -1935,6 +2095,15 @@ function UsuariosTab({ estrategias, usuarioActual, modal, setModal, refreshKey, 
                         title={u.activo ? 'Desactivar' : 'Activar'}
                       >
                         <Power size={16} />
+                      </button>
+                      <button
+                        onClick={() => eliminarUsuario(u)}
+                        disabled={u.id_usuario === usuarioActual?.id_usuario}
+                        className="p-1.5 text-rose-600 hover:bg-rose-100 rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        title={u.id_usuario === usuarioActual?.id_usuario ? 'No puedes eliminar tu propia cuenta' : 'Eliminar permanentemente'}
+                        aria-label={'Eliminar usuario ' + u.usuario}
+                      >
+                        <Trash2 size={16} />
                       </button>
                     </div>
                   </td>
@@ -1963,6 +2132,7 @@ function ModalUsuario({ inicial, estrategias, esPropio, onClose, onSave }: any) 
     id_usuario: inicial.id_usuario || null,
     usuario: inicial.usuario || '',
     nombre: inicial.nombre || '',
+    profesion: inicial.profesion || '',
     correo: inicial.correo || '',
     rol: inicial.rol || 'COORDINADOR',
     activo: inicial.activo !== false,
@@ -2016,6 +2186,9 @@ function ModalUsuario({ inicial, estrategias, esPropio, onClose, onSave }: any) 
 
           <Campo label={esEdicion ? "Correo de acceso (opcional)" : "Correo de acceso *"}>
             <input type="email" autoComplete="email" value={form.correo} onChange={(e) => cambiar('correo', e.target.value)} required={!esEdicion} maxLength={254} className={inputClass} placeholder="persona@correo.com" />
+          </Campo>
+          <Campo label="Profesión">
+            <input value={form.profesion} onChange={(e) => cambiar('profesion', e.target.value)} maxLength={120} className={inputClass} placeholder="Ej. Enfermero/a, médico/a, obstetra" />
           </Campo>
           <Campo label="Rol *">
             <select value={form.rol} onChange={(e) => cambiar('rol', e.target.value)} className={inputClass} disabled={esPropio}>
